@@ -1,87 +1,93 @@
-# 安卓 Unity 素材导出工具
+# Unity Asset Tool
 
-**在手机上直接解包 Unity / Godot / RPG Maker 游戏，导出贴图、精灵、音频——免 root、免电脑。**
+**Extract textures, sprites and audio from Unity / Godot / RPG Maker games — directly on your Android phone. No root, no PC.**
 
-An Android-side asset extractor for Unity / Godot / RPG Maker games. Runs entirely in Termux + a lightweight WebView shell. No root, no PC needed.
+**English** | [简体中文](README.zh-CN.md)
 
 [![License: AGPL v3](https://img.shields.io/badge/License-AGPL_v3-blue.svg)](LICENSE)
 
-![总览](docs/screenshots/00-overview.png)
+![Overview](docs/screenshots/00-overview.png)
 
 ---
 
-## 这是干什么的
+## Why this exists
 
-PC 上解包游戏素材有 AssetStudio、UABE 这些成熟工具，但它们都要求你把游戏包拷到电脑上，动辄 2GB 起步。手机上想直接看素材，过去只有两条路：root 后挂 Magisk 模块，或者用一堆零散脚本自己拼。
+On desktop you have AssetStudio and UABE, both excellent. But they expect you to pull the game package onto a computer first — usually 2 GB and up. On a phone, the only options used to be rooting and hanging a Magisk module, or gluing together a pile of ad-hoc scripts.
 
-这个项目把整条链路搬到了手机上：
+This project moves the whole pipeline onto the phone:
 
 ```
-APK 壳（WebView + Java 桥）
+APK shell (WebView + Java bridge)
       ↓ HTTP 127.0.0.1:8080
-Python 后端（Termux 内运行）
+Python backend (running inside Termux)
       ↓
 UnityPy / vgmstream / libtexdec.so
 ```
 
-选包 → 自动识别引擎 → 只解出必要的数据到临时目录 → 走标准导出管线 → 产物落到 `/storage/emulated/0/<任务名>/` 并自动登记进素材库。不整包解压，省空间也省时间。
+Pick a package → the engine is detected automatically → only the necessary data is unpacked into a temp directory → the standard export pipeline runs → output lands in `/storage/emulated/0/<task>/` and is registered in the asset browser. No full unpack, so it stays fast and doesn't eat your storage.
 
-## 功能
+## Features
 
-| 功能 | 说明 |
+| Feature | Notes |
 |---|---|
-| **APK 直解** | 自动判断 Unity / Godot / RPG Maker / 通用包，从已安装应用或存储里的 APK 直接读 |
-| **贴图解码** | ETC / ETC2 / ASTC / PVRTC / BC / ATC / Crunch 全覆盖，自编译原生 C 内核，比纯 Python 快 90~150 倍 |
-| **容器格式** | PKM / PVR / KTX2（Basis UASTC） |
-| **音频** | AudioClip 原始落盘 + FSB5 容器经 vgmstream 转 WAV |
-| **贴图替换** | 扫描贴图清单 → 填新 PNG 路径 → 重新打包，不覆盖原始包 |
-| **RPG Maker 解密** | 自动从 `System.json` 找 encryptionKey，支持三级反推 |
-| **序列帧转视频** | ffmpeg 合成，可附音频 |
-| **素材库** | 图片灯箱缩放、音频播放器、按类型筛选和文件名搜索 |
-| **断点续跑** | 中途停了重跑，已存在的产物按名字跳过，不解码不写盘 |
+| **APK direct extraction** | Detects Unity / Godot / RPG Maker / generic packages. Reads from an installed app or an on-disk APK |
+| **Texture decoding** | ETC / ETC2 / ASTC / PVRTC / BC / ATC / Crunch, powered by a self-compiled native C core — 90–150× faster than pure Python |
+| **Container formats** | PKM / PVR / KTX2 (Basis UASTC) |
+| **Audio** | AudioClips dumped as-is; FSB5 containers converted to WAV via vgmstream |
+| **Texture replacement** | Scan the texture list, point at a new PNG, repackage — the original APK is never touched |
+| **RPG Maker decryption** | Finds `encryptionKey` in `System.json` automatically, with three fallback strategies |
+| **Sprite-sheet to video** | FFmpeg compositing, optional audio track |
+| **Asset browser** | Image lightbox with pinch-zoom, audio player, type filters and filename search |
+| **Resumable runs** | If a run is interrupted, existing outputs are skipped by name without decoding — a re-run takes seconds |
 
-## 截图
+## Screenshots
 
-| 主界面 | 素材库 |
+| Home | Asset browser |
 |---|---|
 | ![](docs/screenshots/01-home.png) | ![](docs/screenshots/02-gallery.png) |
 
-| 选包 | 导出结果 |
+| Package selection | Extraction result |
 |---|---|
 | ![](docs/screenshots/03-apk-select.png) | ![](docs/screenshots/04-apk-result.png) |
 
-图片墙那张是《少年的人间奇遇》的实际导出结果：2086 张贴图 + 2081 个精灵 + 563 段音频，一次跑完。
+The gallery shot is a real run: 2086 textures + 2081 sprites + 563 audio clips, extracted in one pass.
 
-## 安装
+## Documentation
 
-### 1. Termux 与系统依赖
+- [Detailed installation](docs/install.md) — Termux setup, Python dependencies, native decoder, boot autostart, error troubleshooting
+- [Usage guide](docs/usage.md) — every feature, step by step
+- [Architecture](docs/architecture.md) — how the shell, backend and native core fit together
 
-从 [F-Droid](https://f-droid.org/packages/com.termux/) 安装 Termux（**不要用 Google Play 版**，那个版本已经停止更新且路径不兼容）。
+## Installation
+
+### 1. Termux and system packages
+
+Install Termux from [F-Droid](https://f-droid.org/packages/com.termux/) — **not** the Google Play build, which is deprecated and has incompatible paths.
 
 ```bash
 pkg update && pkg upgrade -y
 pkg install -y python clang lld llvm ffmpeg git unzip
 ```
 
-### 2. Python 依赖
+### 2. Python dependencies
 
 ```bash
 pip install unitypy pillow astc-encoder-py texture2ddecoder \
             brotli etcpak lz4 fmod_toolkit tpk_ar pyfmodex
 ```
 
-### 3. vgmstream（音频解码，可选）
+### 3. vgmstream (optional, for audio)
 
-FSB5 转 WAV 需要 `vgmstream-cli`。Termux 仓库没有官方包，从 [vgmstream releases](https://github.com/vgmstream/vgmstream/releases) 下载 aarch64 构建，解压后把二进制放进 `$PREFIX/bin`：
+FSB5 → WAV conversion needs `vgmstream-cli`. There is no official Termux package; grab an aarch64 build from [vgmstream releases](https://github.com/vgmstream/vgmstream/releases) and drop the binary into `$PREFIX/bin`:
 
 ```bash
 chmod +x vgmstream-cli
 mv vgmstream-cli $PREFIX/bin/
 ```
 
-不装也不影响贴图导出，音频会以原始 FSB 文件落盘。
+Without it, textures still export fine — audio stays in its original FSB container.
 
-### 4. 部署后端
+### 4. Backend setup
 
 ```bash
 git clone https://github.com/lanternasset/unity-asset-tool.git
@@ -91,72 +97,72 @@ cp unity_tool.sh ~/
 chmod +x ~/unity_tool.sh
 ```
 
-启动：
+Start it:
 
 ```bash
 bash ~/unity_tool.sh start
 ```
 
-管理命令：
+Management commands:
 
 ```bash
-bash ~/unity_tool.sh status    # 查看状态
-bash ~/unity_tool.sh log       # 跟随日志
-bash ~/unity_tool.sh restart   # 重启
-bash ~/unity_tool.sh stop      # 停止
+bash ~/unity_tool.sh status    # check state
+bash ~/unity_tool.sh log       # follow the log
+bash ~/unity_tool.sh restart   # restart
+bash ~/unity_tool.sh stop      # stop
 ```
 
-### 5. 安装壳 APK
+### 5. Install the APK
 
-两种方式：
+Either:
 
-- 从 [Releases](https://github.com/lanternasset/unity-asset-tool/releases) 直接下载已签名的 APK
-- 自己编译（需要 JDK 17+ 和 Android SDK build-tools 33）：
+- Download a signed build from [Releases](https://github.com/lanternasset/unity-asset-tool/releases), or
+- Build it yourself (requires JDK 17+ and Android SDK build-tools 33):
 
 ```bash
 cd img_apk
-cp build.env.example build.env   # 修改 ANDROID_SDK_ROOT
+cp build.env.example build.env   # set ANDROID_SDK_ROOT
 ./build.sh
 ```
 
-### 6. 可选：编译原生解码内核
+### 6. Optional: compile the native decoder
 
-纯 Python 也能解 ETC/ASTC 等格式，但速度差 90~150 倍。App 内「APK直解」页有「编译解码内核」按钮，点击后会在 `~/.unity_native/` 编译出 `libtexdec.so`。也可以用命令行：
+Pure Python can decode ETC/ASTC too, just 90–150× slower. The app's **APK 直解** tab has a "compile decoder core" button that builds `libtexdec.so` into `~/.unity_native/`. Or from the shell:
 
 ```bash
 bash ~/unity_tool.sh native
 ```
 
-## 使用
+## Usage
 
-1. 先在 Termux 里 `bash ~/unity_tool.sh start` 把后端拉起来，保持 Termux 在后台（下拉通知栏能看到常驻通知，说明没被系统冻结）
-2. 打开 App，顶部出现绿点「后端 v0.9.x」即连接成功
-3. 「APK直解」页：选包 → 填任务名 → 勾选需要的内容 → 开始直解
-4. 跑完去「素材库」翻产物，图片可放大、音频可播放
+1. Start the backend in Termux with `bash ~/unity_tool.sh start`, then leave Termux in the background. You should see a persistent notification — that means the system hasn't frozen it.
+2. Open the app. A green dot reading `backend v0.9.x` at the top means it's connected.
+3. **APK 直解** tab: pick a package → enter a task name → tick what you want → start.
+4. Browse the results in **素材库 (asset browser)** — images zoom, audio plays.
 
-## 已知限制
+## Known limitations
 
-- **Android 12+ 的后台冻结**：Termux 在后台约 10 秒后可能被 Cached App Freezer `SIGSTOP`，表现为「界面还在但点了没反应」。把 Termux 和本 App 的电池优化都设为「不限制」可解决。真机实测（iQOO Neo11 / OriginOS）设定后能长时间保活。
-- **纹理解码是单线程**：大约 150~225 ms/个素材，6 万个对象里真正需要解码的约 8600 个，首跑通常十几分钟。已存在的产物会跳过，重跑很快。
-- **压缩纹理不可回写**：ASTC/ETC/DXT 这类压缩纹理在手机端无法重新编码，贴图替换只支持未压缩贴图和 PNG 回写。
-- **APK 直解不做断点续跑**：每次都会重新解包到临时目录。「导出素材」页是有断点续跑的。
+- **Android 12+ app freezer.** In the background, Termux may be `SIGSTOP`ped by the Cached App Freezer after ~10 seconds, which looks like "the UI is there but nothing responds". Setting battery optimisation to "Unrestricted" for both Termux and this app fixes it. Verified on a real device (iQOO Neo11 / OriginOS).
+- **Texture decoding is single-threaded.** Roughly 150–225 ms per asset; of ~60k objects about 8.6k actually need decoding, so a first run takes 10+ minutes. Re-runs skip existing outputs and finish in seconds.
+- **Compressed textures can't be written back.** ASTC/ETC/DXT can't be re-encoded on-device, so texture replacement only supports uncompressed textures and PNG write-back.
+- **APK direct extraction does not resume.** Each run re-unpacks into a temp directory. The **导出素材** tab does support resuming.
 
-## 合规声明
+## Legal
 
-这个工具只做格式解析，不附带任何游戏资源。使用时请遵守：
+This tool only parses file formats; it ships with no game assets. Use it only for:
 
-- 仅限导出**你自己拥有或购买**的应用的素材，用于个人备份、学习、mod 制作
-- 不得用于盗版、二次分发、商业用途
-- 仓库和 Releases **不包含任何游戏素材**
+- Assets of apps **you own or have purchased**, for personal backup, learning, or modding
+- No piracy, no redistribution, no commercial use
+- The repository and its releases **contain no game assets**
 
-## 许可证
+## License
 
 [AGPL-3.0](LICENSE)
 
-你可以自由使用、修改、分发本项目，但任何衍生作品（包括以网络服务形式提供给他人）必须同样以 AGPL-3.0 开源。
+You are free to use, modify and distribute this project. Any derivative work — including one offered to others as a network service — must also be released under AGPL-3.0.
 
-**如需闭源商业使用，必须获得作者书面授权。**
+**For closed-source commercial use, written permission from the author is required.**
 
-## 第三方组件
+## Third-party components
 
-见 [THIRD_PARTY.md](THIRD_PARTY.md)。核心依赖为 [UnityPy](https://github.com/K0lb3/UnityPy)（MIT）、[vgmstream](https://github.com/vgmstream/vgmstream)、[FFmpeg](https://ffmpeg.org/)（LGPL）。
+See [THIRD_PARTY.md](THIRD_PARTY.md). Key dependencies: [UnityPy](https://github.com/K0lb3/UnityPy) (MIT), [vgmstream](https://github.com/vgmstream/vgmstream), [FFmpeg](https://ffmpeg.org/) (LGPL).
