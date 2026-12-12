@@ -1,0 +1,1430 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Unity 素材导出 / 替换</title>
+<style>
+:root{--bg:#121417;--card:#1c1f26;--line:#2c313a;--txt:#e6e9ee;--sub:#9aa3af;--acc:#4fd1a5;--acc2:#6c8cff;--warn:#ffb454;--err:#ff6b6b}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--txt);font-family:-apple-system,"PingFang SC","Noto Sans CJK",sans-serif;padding:16px;max-width:720px;margin:0 auto}
+.top{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin-bottom:12px}
+.top>div:first-child{min-width:0;flex:1}
+h1{font-size:16px;line-height:1.35}
+.ver{color:var(--sub);font-size:12px;margin-top:3px}
+.pill{display:flex;align-items:center;gap:7px;font-size:12px;color:var(--sub);border:1px solid var(--line);border-radius:99px;padding:6px 10px;white-space:nowrap;flex:none}
+.dot{width:9px;height:9px;border-radius:50%;background:#666}
+.dot.on{background:var(--acc)}
+.dot.off{background:var(--err)}
+.dot.wait{background:var(--warn)}
+.tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:14px}
+.tab{background:var(--card);border:1px solid var(--line);color:var(--sub);border-radius:12px;padding:11px 6px;font-size:13px;font-weight:700;cursor:pointer;white-space:nowrap;text-align:center;width:100%}
+.tab.on{background:var(--acc);color:#08130f;border-color:var(--acc)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:14px}
+label{display:block;font-size:13px;color:var(--sub);margin:10px 0 6px}
+input[type=text]{width:100%;background:#101216;border:1px solid var(--line);border-radius:10px;color:var(--txt);padding:11px 12px;font-size:14px}
+input[type=text]:focus{outline:none;border-color:var(--acc2)}
+.outprev{margin-top:8px;background:#0d0f12;border:1px dashed var(--line);border-radius:10px;padding:10px 12px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px;color:var(--acc);word-break:break-all}
+.rowhead{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px}
+.rowhead .t{font-size:13px;color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;flex:1}
+.rowhead button{width:auto;margin-top:0;flex:none;padding:6px 12px;font-size:12px;font-weight:600}
+.row{display:flex;gap:16px;flex-wrap:wrap;margin-top:12px}
+.chk{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--txt)}
+.chk input{width:17px;height:17px;accent-color:var(--acc)}
+button{background:var(--acc);color:#08130f;border:0;border-radius:11px;padding:13px 20px;font-size:15px;font-weight:700;margin-top:16px;cursor:pointer;width:100%}
+button,.tab,.chk,label{-webkit-tap-highlight-color:transparent}
+button,.tab{transition:transform .08s ease,filter .08s ease}
+button:active:not(:disabled),.tab:active{transform:scale(.965);filter:brightness(1.14)}
+button:disabled{opacity:.4;cursor:not-allowed}
+button.ghost{background:transparent;color:var(--txt);border:1px solid var(--line);margin-top:10px}
+.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-top:14px}
+.stat{min-width:0;background:#101216;border:1px solid var(--line);border-radius:12px;padding:11px 8px;text-align:center}
+.stat .n{font-size:21px;font-weight:700}
+.stat .l{font-size:12px;color:var(--sub);margin-top:4px}
+.bar{height:10px;background:#101216;border:1px solid var(--line);border-radius:99px;overflow:hidden;margin-top:14px}
+.bar>i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--acc2),var(--acc));transition:width .3s}
+.status{margin-top:10px;font-size:13px;color:var(--sub);min-height:18px}
+.log{margin-top:12px;background:#0d0f12;border:1px solid var(--line);border-radius:10px;padding:10px;height:170px;overflow-y:auto;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px;color:#c7cdd6}
+.log div{padding:2px 0}
+.err{color:var(--err);white-space:pre-wrap;margin-top:10px;font-size:12px}
+.warnbar{display:none;background:rgba(255,180,84,.1);border:1px solid var(--warn);border-radius:12px;padding:12px 14px;margin-bottom:14px;font-size:13px;color:var(--warn);line-height:1.7}
+.warnbar.show{display:block}
+.tip{color:var(--sub);font-size:12px;margin-top:8px;line-height:1.6}
+.r-item{background:#101216;border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-top:10px}
+.r-meta{font-size:12px;color:var(--sub);margin-bottom:6px;word-break:break-all}
+.r-meta b{color:var(--txt)}
+.r-png{margin-top:6px}
+.r-count{font-size:12px;color:var(--sub);margin-top:8px}
+/* ===== 素材库 ===== */
+.lib-proj{background:#101216;border:1px solid var(--line);border-radius:12px;padding:12px;margin-top:10px}
+.lib-proj .p-name{font-size:15px;font-weight:700;margin-bottom:4px}
+.lib-proj .p-path{font-size:11px;color:var(--sub);word-break:break-all;margin-bottom:8px}
+.lib-counts{display:flex;gap:8px;flex-wrap:wrap}
+.lib-counts span{font-size:11px;color:var(--sub);background:#0d0f12;border:1px solid var(--line);border-radius:8px;padding:4px 8px}
+.lib-proj .p-act{display:flex;gap:8px;margin-top:10px}
+.lib-proj .p-act button{margin-top:0;flex:1;padding:10px;font-size:13px}
+.lib-cats{display:flex;gap:8px;margin:12px 0}
+.lib-cats button{flex:1;margin-top:0;padding:10px 4px;font-size:13px;background:var(--card);border:1px solid var(--line);color:var(--sub);border-radius:10px}
+.lib-cats button.on{background:var(--acc);color:#08130f;border-color:var(--acc)}
+.lib-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+.lib-grid .cell{position:relative;aspect-ratio:1;background:#0d0f12;border:1px solid var(--line);border-radius:10px;overflow:hidden;cursor:pointer}
+.lib-grid .cell img{width:100%;height:100%;object-fit:contain}
+.lib-grid .cell .nm{position:absolute;left:0;right:0;bottom:0;font-size:9px;color:#fff;background:rgba(0,0,0,.55);padding:2px 4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lib-row{display:flex;align-items:center;gap:10px;background:#101216;border:1px solid var(--line);border-radius:11px;padding:10px 12px;margin-top:8px}
+.lib-row .ico{width:38px;height:38px;border-radius:9px;background:#0d0f12;display:flex;align-items:center;justify-content:center;font-size:18px;flex:none}
+.lib-row .meta{flex:1;min-width:0}
+.lib-row .meta .t{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lib-row .meta .s{font-size:11px;color:var(--sub);margin-top:2px}
+.lib-row .act{flex:none}
+.lib-row .act button{margin-top:0;padding:8px 12px;font-size:12px;width:auto}
+.lib-row,.r-item{transition:transform .08s ease,border-color .12s ease,background .12s ease}
+.lib-row:active,.r-item:active{transform:scale(.985);background:#171b22;border-color:var(--acc2)}
+.lib-row.sel{border-color:var(--acc);background:#12211c}
+.r-item.sel{border-color:var(--acc)}
+/* 灯箱 */
+.lb{position:fixed;inset:0;background:rgba(0,0,0,.94);z-index:50;display:none;flex-direction:column}
+.lb.show{display:flex}
+.lb-top{display:flex;align-items:center;justify-content:space-between;padding:12px 14px}
+.lb-top .t{font-size:13px;color:#eee;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 10px}
+.lb-top button{margin-top:0;width:auto;padding:9px 12px;font-size:13px;background:#262b33;color:#eee;border:1px solid var(--line)}
+.lb-imgwrap{flex:1;display:flex;align-items:center;justify-content:center;overflow:hidden;position:relative}
+.lb-img{max-width:100%;max-height:100%;transition:transform .15s;object-fit:contain}
+.lb-nav{position:absolute;top:50%;transform:translateY(-50%);background:#262b33;border:1px solid var(--line);color:#eee;width:42px;height:42px;border-radius:50%;font-size:20px}
+.lb-nav.prev{left:10px}.lb-nav.next{right:10px}
+.lb-bottom{display:flex;align-items:center;justify-content:center;gap:14px;padding:12px}
+.lb-bottom button{margin-top:0;width:auto;background:#262b33;color:#eee;border:1px solid var(--line);padding:9px 13px;font-size:13px}
+.lb-zoom{color:var(--sub);font-size:12px;min-width:52px;text-align:center}
+/* 音频条 */
+.audbar{position:fixed;left:0;right:0;bottom:0;background:#1c1f26;border-top:1px solid var(--line);z-index:40;padding:10px 14px;display:none}
+.audbar.show{display:block}
+.audbar .ab-name{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-bottom:8px}
+.audbar .ab-row{display:flex;align-items:center;gap:12px}
+.audbar .ab-row button{margin-top:0;width:auto;background:var(--card);border:1px solid var(--line);color:var(--txt);padding:8px 13px;font-size:15px;border-radius:10px}
+.audbar .ab-row .main{background:var(--acc);color:#08130f;border-color:var(--acc);font-size:17px;padding:9px 16px}
+.audbar input[type=range]{flex:1;accent-color:var(--acc);height:4px}
+.audbar .ab-time{font-size:11px;color:var(--sub);min-width:78px;text-align:right}
+.backbtn{background:transparent;border:1px solid var(--line);color:var(--txt);border-radius:10px;padding:9px 14px;font-size:13px;margin:0 0 10px;cursor:pointer}
+</style>
+</head>
+<body>
+<div class="top">
+  <div>
+    <h1>素材导出 / 替换 / RPG 解密 / 转视频 / 素材库 / APK直解</h1>
+    <div class="ver" id="verline"></div>
+  </div>
+  <div class="pill"><span class="dot" id="dot"></span><span id="stateText">检测中…</span></div>
+</div>
+
+<div style="display:flex;justify-content:flex-end;margin:-4px 0 10px">
+  <button id="hapBtn" onclick="toggleHaptic()" style="width:auto;margin:0;padding:5px 12px;font-size:12px;font-weight:600;background:transparent;border:1px solid var(--line);color:var(--acc);border-radius:99px">触感 · 开</button>
+</div>
+
+<div class="warnbar" id="warnbar">
+  后端未连接。点下面的按钮让壳自己拉起 Termux 里的后端，不用再手打命令。
+  <br><button onclick="bootBackend()" id="btn-boot">唤醒 Termux 并启动</button>
+  <div style="font-size:12px;color:var(--sub);margin-top:6px;line-height:1.5">点它会自动跳到 Termux、把后端拉起来、再切回来。屏幕闪一下是正常的。</div>
+  <button class="ghost" onclick="copyStartCmd()">复制启动命令</button>
+  <button class="ghost" onclick="poll()">重新检测</button>
+  <button class="ghost" onclick="openTermux()">打开 Termux</button>
+</div>
+
+<div class="tabs">
+  <button class="tab on" id="tabExport" onclick="switchTab('export')">导出素材</button>
+  <button class="tab" id="tabReplace" onclick="switchTab('replace')">贴图替换</button>
+  <button class="tab" id="tabRpg" onclick="switchTab('rpg')">RPG 解密</button>
+  <button class="tab" id="tabSprite" onclick="switchTab('sprite')">转视频</button>
+  <button class="tab" id="tabLib" onclick="switchTab('lib')">素材库</button>
+  <button class="tab" id="tabApk" onclick="switchTab('apk')">APK直解</button>
+</div>
+
+<!-- ============ APK 直解 ============ -->
+<div class="card" id="cardApk" style="display:none">
+  <label>从已安装应用选（推荐，直接读 /data/app 里的包）</label>
+  <div class="row">
+    <button class="ghost" id="a-apps-btn" onclick="apkListApps()">读取已安装应用</button>
+    <button class="ghost" id="a-scanlist" onclick="apkScanList()">扫描存储里的 apk</button>
+  </div>
+  <input type="text" id="a-q" placeholder="搜：名称 / 拼音全拼 / 首字母 / 包名，如 wx、weixin、微信、tencent" oninput="apkFilterApps()">
+  <div id="a-apps"></div>
+  <div id="a-list"></div>
+  <label>APK 路径（选中后自动填入，也可手填绝对路径）</label>
+  <input type="text" id="a-apk" placeholder="/storage/emulated/0/Download/xxx.apk">
+  <div class="row">
+    <button class="ghost" id="a-pick" onclick="apkPick()">用文件管理器选 APK</button>
+  </div>
+  <label>任务名（输出文件夹名，留空取 APK 文件名）</label>
+  <input type="text" id="a-name" placeholder="留空 = APK 文件名" oninput="refreshApkPreview()">
+  <div class="outprev" id="a-outprev">输出: /storage/emulated/0/&lt;任务名&gt;</div>
+  <div class="row">
+    <label class="chk"><input type="checkbox" id="a-tex" checked> Texture2D 贴图</label>
+    <label class="chk"><input type="checkbox" id="a-sprite" checked> Sprite 精灵图</label>
+  </div>
+  <div class="row">
+    <label class="chk"><input type="checkbox" id="a-audio" checked> 音频 AudioClip</label>
+    <label class="chk"><input type="checkbox" id="a-decode" checked> FSB5 转 WAV</label>
+  </div>
+  <div class="row">
+    <label class="chk"><input type="checkbox" id="a-generic" checked> 直读包内现成图片/音频/视频</label>
+  </div>
+  <button id="a-go" onclick="apkStart()">开始直解</button>
+  <div class="status" id="a-status">待开始</div>
+  <div class="bar"><i id="a-bar"></i></div>
+  <div class="stats">
+    <div class="stat"><div class="n" id="a-ok">0</div><div class="l">成功</div></div>
+    <div class="stat"><div class="n" id="a-fail">0</div><div class="l">失败</div></div>
+    <div class="stat"><div class="n" id="a-skip">0</div><div class="l">空引用</div></div>
+    <div class="stat"><div class="n" id="a-proc">0/0</div><div class="l">已处理</div></div>
+  </div>
+  <div class="outprev" id="a-stageline">临时残留：未检测</div>
+  <div class="row">
+    <button class="ghost" id="btn-stage-scan" onclick="stageScan()">检测残留</button>
+    <button class="ghost" id="btn-stage-clean" onclick="stageClean()">清除残留</button>
+  </div>
+  <div class="outprev" id="a-native">解码内核：未检测</div>
+  <div class="row">
+    <button class="ghost" onclick="nativeCheck()">检测内核</button>
+    <button class="ghost" onclick="nativeBuild(this)">编译解码内核</button>
+  </div>
+  <div class="tip">流程：选 APK → 自动判引擎（Unity / IL2CPP / RPG / 通用）→ 只把必要数据解到临时目录走原导出管线（不整包解压，省空间）→ 包里现成的 png/jpg/webp/ogg/mp3/m4a 直接捡出 → 产物落 /storage/emulated/0/&lt;任务名&gt;/ 并自动登记素材库。分包安装的 xapk/apks 不合并子包。</div>
+</div>
+
+<!-- ============ 导出 ============ -->
+<div class="card" id="cardExport">
+  <label>任务名（本次输出文件夹名，必填）</label>
+  <input type="text" id="name" list="histList" placeholder="例如：卡比贴图01" oninput="refreshPreview()">
+  <datalist id="histList"></datalist>
+  <label>资源目录（APK 解包后的平铺目录）</label>
+  <input type="text" id="src" value="/storage/emulated/0/解析">
+  <div class="outprev" id="outPreview">输出: /storage/emulated/0/&lt;任务名&gt;</div>
+  <div class="row">
+    <label class="chk"><input type="checkbox" id="tex" checked> Texture2D 贴图</label>
+    <label class="chk"><input type="checkbox" id="sprite" checked> Sprite 精灵图</label>
+    <label class="chk"><input type="checkbox" id="audio"> 音频 AudioClip</label>
+  </div>
+  <div class="row">
+    <label class="chk"><input type="checkbox" id="adecode"> 音频解码为 WAV（需 Termux 装 vgmstream）</label>
+  </div>
+  <button id="go" onclick="run()">开始导出</button>
+  <button id="pauseBtn" class="ghost" style="display:none" onclick="togglePause()">暂停</button>
+  <div class="status" id="status">待开始</div>
+  <div class="bar"><i id="bar"></i></div>
+  <div class="stats">
+    <div class="stat"><div class="n" id="s-ok">0</div><div class="l">成功</div></div>
+    <div class="stat"><div class="n" id="s-fail">0</div><div class="l">失败</div></div>
+    <div class="stat"><div class="n" id="s-skip">0</div><div class="l">空引用</div></div>
+    <div class="stat"><div class="n" id="s-proc">0/0</div><div class="l">已处理</div></div>
+  </div>
+</div>
+
+<!-- ============ 贴图替换 ============ -->
+<div class="card" id="cardReplace" style="display:none">
+  <label>资源目录（与导出同一个解包目录）</label>
+  <input type="text" id="r-src" value="/storage/emulated/0/解析">
+  <label>任务名（替换产物输出文件夹名）</label>
+  <input type="text" id="r-name" list="histList" placeholder="例如：卡比替换01">
+  <button id="r-scan" onclick="apiScan()">扫描贴图清单</button>
+  <div class="r-count" id="r-count"></div>
+  <div id="r-list"></div>
+  <div class="row">
+    <label class="chk"><input type="checkbox" id="r-rgba" checked> 统一转 RGBA32（推荐，避开 Alpha8/RGB24 通道错配）</label>
+  </div>
+  <button id="r-go" onclick="apiReplace()">执行替换并另存</button>
+  <div class="status" id="r-status">待开始</div>
+  <div class="tip">流程：先扫描列出贴图 → 在要改的那行填新 PNG 的绝对路径 → 执行替换，产物另存到 /storage/emulated/0/&lt;任务名&gt;_替换/，不覆盖原始包。未压缩图可直接回写；ASTC/ETC/DXT 压缩编码在手机端不可用。</div>
+</div>
+
+<!-- ============ RPG Maker 解密 ============ -->
+<div class="card" id="cardRpg" style="display:none">
+  <label>资源目录（含 data/img/audio 的解包目录，可套多层）</label>
+  <input type="text" id="g-src" value="/storage/emulated/0/解析">
+  <label>任务名（本次解密产物文件夹名，必填，避免多次解密互相覆盖）</label>
+  <input type="text" id="g-name" placeholder="例如：种付应用素材" oninput="refreshRpgPreview()">
+  <div class="outprev" id="g-outprev">输出: /storage/emulated/0/&lt;任务名&gt;_rpg</div>
+  <label>密钥 encryptionKey（可留空，自动读取 data/System.json）</label>
+  <input type="text" id="g-key" placeholder="32 位 hex，留空则自动从 System.json 读取">
+  <button id="g-go" onclick="apiRpg()">开始解密</button>
+  <div class="status" id="g-status">待开始</div>
+  <div class="bar"><i id="g-bar"></i></div>
+  <div class="stats">
+    <div class="stat"><div class="n" id="g-ok">0</div><div class="l">成功</div></div>
+    <div class="stat"><div class="n" id="g-fail">0</div><div class="l">失败</div></div>
+    <div class="stat"><div class="n" id="g-skip">0</div><div class="l">跳过</div></div>
+    <div class="stat"><div class="n" id="g-proc">0/0</div><div class="l">已处理</div></div>
+  </div>
+  <div class="tip">支持 .rpgmvp / .rpgmvo / .png_ / .ogg_：去 16 字节魔数头，仅前 16 字节与密钥 XOR，其余原样；解出按魔数自动命名 .png/.jpg/.ogg/.mp3/.m4a。每个任务名建独立目录 /storage/emulated/0/&lt;任务名&gt;_rpg，多次解密互不覆盖，目录结构保持不变。密钥留空时图片可按 PNG 头反推，音频需 System.json 密钥。</div>
+</div>
+
+<!-- ============ 序列帧转视频 ============ -->
+<div class="card" id="cardSprite" style="display:none">
+  <label>任务名（本次视频产物文件夹名，必填）</label>
+  <input type="text" id="v-name" placeholder="例如：奔跑动画01" oninput="refreshVPreview()">
+
+  <label>序列帧图片（从文件管理器多选，按选择顺序拼成一条动画）</label>
+  <button class="ghost" style="margin-top:0" onclick="pickSpriteImages()">选择图片（可多选）</button>
+  <div class="r-count" id="v-imgcount">尚未选择图片</div>
+  <div id="v-imglist"></div>
+
+  <label>兜底目录（仅当上面一张图都没选时，才收该目录下全部 png/jpg/jpeg/webp）</label>
+  <input type="text" id="v-src" value="/storage/emulated/0/解析">
+  <div class="outprev" id="v-outprev">输出: /storage/emulated/0/&lt;任务名&gt;_视频/&lt;任务名&gt;.mp4</div>
+  <div class="row">
+    <div style="flex:1;min-width:120px">
+      <label>每张表列数（横向帧数）</label>
+      <input type="text" id="v-cols" value="4" inputmode="numeric">
+    </div>
+    <div style="flex:1;min-width:120px">
+      <label>每张表行数（纵向帧数）</label>
+      <input type="text" id="v-rows" value="1" inputmode="numeric">
+    </div>
+  </div>
+  <div class="row">
+    <div style="flex:1;min-width:120px">
+      <label>单帧宽 px（留空按列均分；表内有间隔/边距时手填）</label>
+      <input type="text" id="v-fw" placeholder="自动" inputmode="numeric">
+    </div>
+    <div style="flex:1;min-width:120px">
+      <label>单帧高 px（留空按行均分）</label>
+      <input type="text" id="v-fh" placeholder="自动" inputmode="numeric">
+    </div>
+  </div>
+  <div class="row">
+    <div style="flex:1;min-width:120px">
+      <label>帧率 FPS（每秒播放帧数）</label>
+      <input type="text" id="v-fps" value="12" inputmode="numeric">
+    </div>
+    <div style="flex:1;min-width:120px">
+      <label>循环次数（整段动画重复几遍）</label>
+      <input type="text" id="v-loop" value="1" inputmode="numeric">
+    </div>
+  </div>
+  <label>音频（可选，作为音效/BGM；留空则输出无声视频）</label>
+  <div class="row" style="gap:10px">
+    <input type="text" id="v-audio" style="flex:1;min-width:0" placeholder="选择后自动填入路径，可留空">
+    <button class="ghost" style="width:auto;margin-top:0;white-space:nowrap" onclick="pickSpriteAudio()">选择音频</button>
+  </div>
+  <button id="v-go" onclick="apiSprite()">合成视频</button>
+  <div class="status" id="v-status">待开始</div>
+  <div class="bar"><i id="v-bar"></i></div>
+  <div class="stats">
+    <div class="stat"><div class="n" id="v-ok">0</div><div class="l">输出帧</div></div>
+    <div class="stat"><div class="n" id="v-fail">0</div><div class="l">切帧失败</div></div>
+    <div class="stat"><div class="n" id="v-proc">0/0</div><div class="l">已处理</div></div>
+  </div>
+  <div class="tip">把横向/网格排列的序列帧表按「列 × 行」逐格切开，多张表按选择顺序首尾相接拼成一条 MP4；帧尺寸以第一帧为准，其余贴到统一画布。音频可挂 mp3/ogg/m4a/wav，时长与视频对齐（取较短者）。文件需放在公共存储（/storage/emulated/0 下）才能被后端读取。首次使用请在 Termux 执行 <code>pkg install ffmpeg</code>。</div>
+</div>
+
+<!-- ============ 素材库 ============ -->
+<div class="card" id="cardLib" style="display:none">
+  <div id="libProjView">
+    <label>手动添加目录（公共存储绝对路径，导出/解密/视频产物会自动登记）</label>
+    <input type="text" id="libPath" placeholder="例如：/storage/emulated/0/少年的人间奇遇">
+    <div class="row" style="gap:10px">
+      <input type="text" id="libName" placeholder="备注名（可选）" style="flex:1;min-width:0">
+      <button class="ghost" style="width:auto;margin-top:0" onclick="libAddProject()">添加</button>
+    </div>
+    <div id="libProjList"></div>
+  </div>
+  <div id="libInsideView" style="display:none">
+    <button class="backbtn" onclick="libBack()">← 返回项目列表</button>
+    <div class="r-meta" id="libCurName"></div>
+    <div class="lib-cats" id="libCats"></div>
+    <input type="text" id="libQ" placeholder="搜索文件名…" oninput="libSearch()">
+    <div id="libVideoBox"></div>
+    <div id="libContent"></div>
+  </div>
+</div>
+
+<!-- 图片灯箱 -->
+<div class="lb" id="lightbox">
+  <div class="lb-top">
+    <button onclick="lbClose()">✕</button>
+    <div class="t" id="lbTitle"></div>
+    <button onclick="lbShare()">分享</button>
+    <button onclick="lbSave()">存相册</button>
+  </div>
+  <div class="lb-imgwrap" id="lbWrap">
+    <button class="lb-nav prev" onclick="lbNav(-1)">‹</button>
+    <img class="lb-img" id="lbImg" src="">
+    <button class="lb-nav next" onclick="lbNav(1)">›</button>
+  </div>
+  <div class="lb-bottom">
+    <button onclick="lbZoomBy(-1)">－</button>
+    <span class="lb-zoom" id="lbZoomLvl">100%</span>
+    <button onclick="lbZoomBy(1)">＋</button>
+    <button onclick="lbReset()">复位</button>
+  </div>
+</div>
+
+<!-- 音频播放条 -->
+<div class="audbar" id="audbar">
+  <div class="ab-name" id="audName">未播放</div>
+  <div class="ab-row">
+    <button onclick="audNav(-1)">⏮</button>
+    <button class="main" id="audPlayBtn" onclick="audToggle()">▶</button>
+    <button onclick="audNav(1)">⏭</button>
+    <input type="range" id="audSeek" min="0" max="1000" value="0" oninput="audSeekTo()">
+    <span class="ab-time" id="audTime">0:00 / 0:00</span>
+  </div>
+</div>
+<audio id="audEl" preload="none"></audio>
+
+<div class="card">
+  <div class="rowhead">
+    <div class="t">运行日志 / 报错输出</div>
+    <button class="ghost" onclick="clearLogs()">清空日志</button>
+  </div>
+  <div class="log" id="log"></div>
+  <div class="err" id="err"></div>
+  <div class="tip">说明：单个素材失败会自动跳过，不中断整体流程；导出输出保存在 /storage/emulated/0/&lt;任务名&gt;/ 下，分「贴图」「Sprite」「音频」子目录。音频先按原始格式落盘，FSB5 容器需另行解码。</div>
+</div>
+
+<script>
+const API = 'http://127.0.0.1:8080';
+const APP_VER = '0.9.30';
+let online = false;
+let timer = null;
+let pausedFlag = false;
+let historyLoaded = false;
+let localLogs = [];
+let scanRendered = false;
+let vImgs = [];
+
+/* ---------- 触觉反馈 ---------- */
+let hapticOn = (localStorage.getItem('hapticOn') !== '0');
+let _lastHap = 0;
+
+function haptic(kind){
+  if(!hapticOn) return;
+  try{
+    if(window.AppBridge && AppBridge.haptic) AppBridge.haptic(kind || 'light');
+  }catch(e){}
+}
+
+function syncHapBtn(){
+  const b = document.getElementById('hapBtn');
+  if(!b) return;
+  b.textContent = '触感 · ' + (hapticOn ? '开' : '关');
+  b.style.color = hapticOn ? 'var(--acc)' : 'var(--sub)';
+}
+
+function toggleHaptic(){
+  hapticOn = !hapticOn;
+  try{ localStorage.setItem('hapticOn', hapticOn ? '1' : '0'); }catch(e){}
+  syncHapBtn();
+  haptic('light');
+}
+
+(function(){
+  const HEAVY = /清空|删除|卸载|停止|移除|覆盖|重置|取消|退出/;
+  document.addEventListener('click', function(e){
+    const t = e.target && e.target.closest ? e.target.closest('button,.tab,.chk,select,label,input[type=checkbox],input[type=radio],.lib-row,.r-item,.stat,[data-hap],[onclick]') : null;
+    if(!t) return;
+    const now = Date.now();
+    if(now - _lastHap < 30) return;
+    _lastHap = now;
+    let kind = (t.dataset && t.dataset.hap) || '';
+    if(!kind){
+      const txt = (t.textContent || '').trim();
+      kind = HEAVY.test(txt) ? 'heavy' : 'light';
+    }
+    haptic(kind);
+  }, true);
+  document.addEventListener('DOMContentLoaded', syncHapBtn);
+  setTimeout(syncHapBtn, 0);
+})();
+
+try{ localLogs = JSON.parse(localStorage.getItem('unity_logs')||'[]')||[]; }catch(e){ localLogs = []; }
+
+function renderVer(){
+  const el = document.getElementById('verline');
+  if(el) el.textContent = 'v' + APP_VER + '-test · APK 直解(Unity / Godot / RPG Maker) + 内置 ETC/ETC2/ASTC/PVRTC/BC/ATC/Crunch 解码(纯Python/原生双路) + PKM/PVR/KTX2(Basis UASTC) 容器 + 未转换分级归档 + 临时残留检测/清理';
+}
+renderVer();
+
+function esc(x){ return String(x==null?'':x).replace(/[&<>"]/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
+
+function renderLogs(){
+  document.getElementById('log').innerHTML = localLogs.map(x=>'<div>'+esc(x)+'</div>').join('');
+  let lg = document.getElementById('log'); lg.scrollTop = lg.scrollHeight;
+}
+
+async function clearLogs(){
+  localLogs = [];
+  stashLogs();
+  renderLogs();
+  try{ await fetch(API+'/api/logs/clear', {method:'POST'}); }catch(e){}
+}
+
+function stashLogs(){
+  try{ localStorage.setItem('unity_logs', JSON.stringify(localLogs.slice(-400))); }catch(e){}
+}
+
+function refreshPreview(){
+  const n = document.getElementById('name').value.trim();
+  document.getElementById('outPreview').textContent = '输出: /storage/emulated/0/' + (n || '<任务名>');
+}
+
+function refreshRpgPreview(){
+  const n = document.getElementById('g-name').value.trim();
+  document.getElementById('g-outprev').textContent = '输出: /storage/emulated/0/' + (n || '<任务名>') + '_rpg';
+}
+
+function refreshVPreview(){
+  const n = document.getElementById('v-name').value.trim();
+  document.getElementById('v-outprev').textContent = '输出: /storage/emulated/0/' + (n || '<任务名>') + '_视频/' + (n || '<任务名>') + '.mp4';
+}
+
+let booting = false;
+function copyStartCmd(){
+  const c = 'bash ~/unity_tool.sh start';
+  try{
+    if(window.AppBridge && AppBridge.copyText){ AppBridge.copyText(c); return; }
+  }catch(e){}
+  try{ navigator.clipboard.writeText(c); alert('已复制：' + c); }catch(e){ alert('手打这行：' + c); }
+}
+
+async function bootBackend(){
+  if(booting) return;
+  if(!(window.AppBridge && AppBridge.startBackend)){
+    alert('当前不是从壳 APK 里打开，无法自动启动。请在 Termux 执行：bash ~/uni3.sh');
+    return;
+  }
+  booting = true;
+  const btn = document.getElementById('btn-boot');
+  const t = document.getElementById('stateText');
+  if(btn){ btn.disabled = true; btn.textContent = '正在启动…'; }
+  if(t) t.textContent = '正在拉起后端…';
+  let r = 'pending';
+  try{
+    if(AppBridge.wakeAndStart) r = String(AppBridge.wakeAndStart());
+    else r = String(AppBridge.startBackend());
+  }catch(e){ r = 'err'; }
+  try{
+    if(r === 'no-termux'){
+      alert('没装 Termux。先装 Termux 再回来。');
+      return;
+    }
+    if(r === 'need-perm'){
+      alert('刚弹出系统权限框，允许「素材导出解密」执行 Termux 命令之后再点一次「启动后端」。');
+      return;
+    }
+    if(r === 'no-run-command'){
+      alert('Termux 不接受外部命令。需要 F-Droid 版 Termux（0.118 及以上），Google Play 那个版本已停更、没这个接口。');
+      return;
+    }
+    const t0 = Date.now();
+    while(Date.now() - t0 < 25000){
+      await new Promise(res => setTimeout(res, 1000));
+      try{ await poll(); }catch(e){}
+      if(online) break;
+    }
+  } finally {
+    booting = false;
+    if(btn){ btn.disabled = false; btn.textContent = '唤醒 Termux 并启动'; }
+  }
+  if(online){ if(t) t.textContent = '后端已连接'; return; }
+  const cmd = "mkdir -p ~/.termux; echo allow-external-apps=true >> ~/.termux/termux.properties; cat ~/.termux/termux.properties";
+  let copied = false;
+  try{ if(window.AppBridge && AppBridge.copyText){ AppBridge.copyText(cmd); copied = true; } }catch(e){}
+  alert('25 秒没连上，命令是发出去了的（返回 ' + r + '），但 Termux 那边没把它跑起来。\n\n'
+    + '九成九是 Termux 没开「外部启动」，命令被它直接丢掉。\n\n'
+    + (copied ? '修复命令已放到剪贴板。\n' : '在 Termux 里手打：\n')
+    + 'mkdir -p ~/.termux; echo allow-external-apps=true >> ~/.termux/termux.properties\n\n'
+    + '然后：\n'
+    + '1) 最近任务里把 Termux 划掉（彻底关）\n'
+    + '2) 重开 Termux，粘贴那行回车\n'
+    + '3) 再关掉重开一次，回来点「启动后端」\n\n'
+    + '想看真实原因就跑：bash ~/bc.sh    或    tail -20 ~/unity_backend.log');
+  try{ if(window.AppBridge) AppBridge.openTermux(); }catch(e){}
+}
+
+function setOnline(ok){
+  const was = online;
+  online = ok;
+  const dot = document.getElementById('dot'), t = document.getElementById('stateText');
+  if(ok){
+    const stale = backVer && cmpVer(backVer, APP_VER) < 0;
+    dot.className = stale ? 'dot wait' : 'dot on';
+    t.textContent = backVer ? ('后端 v' + backVer + (stale ? ' · 建议更新' : '')) : '后端已连接';
+  }
+  else { dot.className='dot off'; t.textContent='后端离线'; }
+  document.getElementById('warnbar').classList.toggle('show', !ok);
+  // 后端从离线变在线: 若正停在素材库页, 自动重拉, 避免停留在旧的"后端离线"文案
+  if(!was && ok){
+    const cardLib = document.getElementById('cardLib');
+    if(cardLib && cardLib.style.display !== 'none'){
+      if(libCur && document.getElementById('libInsideView').style.display !== 'none') libLoadMedia();
+      else libLoadProjects();
+    }
+  }
+}
+
+function upd(s){
+  const etcInfo = (s.etcdec || s.unsup)
+      ? ' · 压缩纹理解出 ' + (s.etcdec||0) + (s.unsup ? (' · 待转译 ' + s.unsup) : '')
+      : '';
+  document.getElementById('s-ok').textContent = s.ok + (s.aok ? (' ·音频'+s.aok) : '');
+  document.getElementById('s-fail').textContent = s.fail + (s.afail ? (' ·音频'+s.afail) : '');
+  document.getElementById('s-skip').textContent = s.skip;
+  document.getElementById('s-proc').textContent = s.processed+'/'+s.total;
+  let p = s.total ? Math.round(s.processed/s.total*100) : 0;
+  document.getElementById('bar').style.width = p+'%';
+  if(Array.isArray(s.logs) && s.logs.length){ localLogs = s.logs; stashLogs(); }
+  renderLogs();
+  document.getElementById('err').textContent = s.error || '';
+  let st = document.getElementById('status');
+  let pb = document.getElementById('pauseBtn');
+  pausedFlag = !!s.paused;
+  const active = s.running || s.paused;
+  if(s.paused){ st.textContent = '已暂停 · 进度已保留, 点「继续」从原处接着导出'; }
+  else if(s.phase==='godot_scan'){ st.textContent = '扫描包内条目…'; }
+  else if(s.phase==='godot'){ st.textContent = 'Godot 提取中… '+s.processed+'/'+s.total+' '+(s.cur||'')+etcInfo; }
+  else if(s.phase==='loading'){ st.textContent = '正在扫描加载资源…(此阶段无逐张进度, 请等待)'; }
+  else if(s.running && s.resume){ st.textContent = '续跑中… 从上次 '+s.processed+'/'+s.total+' 接着, 当前: '+(s.cur||''); }
+  else if(s.running){ st.textContent = '导出中… 当前: '+(s.cur||''); }
+  else if(s.done){ st.textContent = '结束 · 成功 '+s.ok+' / 失败 '+s.fail+etcInfo+(s.out_dir?(' · 目录: '+s.out_dir):''); }
+  else { st.textContent = (backVer && cmpVer(backVer, APP_VER) < 0)
+      ? '待开始（后端 v'+backVer+' 偏旧，跑完不会显示结果，请更新后端到 v'+APP_VER+'）'
+      : '待开始'; }
+  document.getElementById('go').disabled = active;
+  pb.style.display = active ? 'block' : 'none';
+  pb.textContent = s.paused ? '继续' : '暂停';
+}
+
+function updReplace(s){
+  const st = document.getElementById('r-status');
+  const busy = s.running || s.paused;
+  document.getElementById('r-scan').disabled = busy;
+  document.getElementById('r-go').disabled = busy;
+  if(s.mode==='scan'){
+    if(s.phase==='scanning'){ st.textContent = '扫描中… 已遍历 '+s.processed+'/'+s.total; }
+    else if(s.done){ st.textContent = '扫描完成 · 共 '+(s.scan_items?s.scan_items.length:0)+' 张贴图'; }
+  } else if(s.mode==='replace'){
+    if(s.phase==='loading'){ st.textContent = '正在加载资源…'; }
+    else if(s.running){ st.textContent = '替换中… '+s.processed+'/'+s.total+' · 成功 '+s.ok+' / 失败 '+s.fail; }
+    else if(s.done){ st.textContent = '结束 · 成功 '+s.ok+' / 失败 '+s.fail+etcInfo+(s.out_dir?(' · 目录: '+s.out_dir):''); }
+  }
+}
+
+function updRpg(s){
+  const busy = s.running || s.paused;
+  document.getElementById('g-go').disabled = busy;
+  document.getElementById('g-ok').textContent = s.ok;
+  document.getElementById('g-fail').textContent = s.fail;
+  document.getElementById('g-skip').textContent = s.skip;
+  document.getElementById('g-proc').textContent = s.processed+'/'+s.total;
+  let p = s.total ? Math.round(s.processed/s.total*100) : 0;
+  document.getElementById('g-bar').style.width = p+'%';
+  const st = document.getElementById('g-status');
+  if(s.phase==='loading'){ st.textContent = '正在加载…'; }
+  else if(s.running){ st.textContent = '解密中… 当前: '+(s.cur||''); }
+  else if(s.done){ st.textContent = '结束 · 成功 '+s.ok+' / 失败 '+s.fail+' / 跳过 '+s.skip+(s.out_dir?(' · 目录: '+s.out_dir):''); }
+  else { st.textContent = '待开始'; }
+}
+
+function updSprite(s){
+  const busy = s.running || s.paused;
+  document.getElementById('v-go').disabled = busy;
+  document.getElementById('v-ok').textContent = s.ok;
+  document.getElementById('v-fail').textContent = s.fail;
+  document.getElementById('v-proc').textContent = s.processed+'/'+s.total;
+  let p = s.total ? Math.round(s.processed/s.total*100) : 0;
+  document.getElementById('v-bar').style.width = p+'%';
+  const st = document.getElementById('v-status');
+  if(s.phase==='loading'){ st.textContent = '正在加载…'; }
+  else if(s.phase==='splitting'){ st.textContent = '切帧中… 已遍历 '+s.processed+' 张表'; }
+  else if(s.phase==='encoding'){ st.textContent = 'ffmpeg 编码中… '+s.processed+'/'+s.total+' 帧'; }
+  else if(s.running){ st.textContent = '处理中… 当前: '+(s.cur||''); }
+  else if(s.done){ st.textContent = '结束 · 输出帧 '+s.ok+' / 失败 '+s.fail+(s.out_dir?(' · 目录: '+s.out_dir):''); }
+  else { st.textContent = '待开始'; }
+}
+
+let polling = false;
+async function poll(){
+  if(polling) return;
+  polling = true;
+  const ctrl = new AbortController();
+  const t = setTimeout(()=>ctrl.abort(), 5000);
+  try{
+    let r = await fetch(API+'/api/status?t='+Date.now(), {signal: ctrl.signal});
+    let s = await r.json();
+    setOnline(true);
+    if(s.ver && s.ver !== backVer){ backVer = s.ver; setOnline(true); }
+    upd(s);
+    if(s.mode==='scan' || s.mode==='replace'){
+      updReplace(s);
+      if(s.mode==='scan' && s.done && !scanRendered && Array.isArray(s.scan_items)){
+        renderScan(s.scan_items); scanRendered = true;
+      }
+    }
+    if(s.mode==='rpg'){ updRpg(s); }
+    if(s.mode==='sprite'){ updSprite(s); }
+    if(s.mode==='apk'){ updApk(s); }
+    if(!historyLoaded){ historyLoaded = true; loadHistory(); }
+    if(s.running || s.paused){ timer = setTimeout(poll, 500); }
+  }catch(e){
+    setOnline(false);
+    document.getElementById('go').disabled = false;
+    document.getElementById('pauseBtn').style.display = 'none';
+  }finally{ clearTimeout(t); polling = false; }
+}
+
+function switchTab(t){
+  document.getElementById('cardExport').style.display = t==='export' ? 'block' : 'none';
+  document.getElementById('cardReplace').style.display = t==='replace' ? 'block' : 'none';
+  document.getElementById('cardRpg').style.display = t==='rpg' ? 'block' : 'none';
+  document.getElementById('cardSprite').style.display = t==='sprite' ? 'block' : 'none';
+  document.getElementById('cardLib').style.display = t==='lib' ? 'block' : 'none';
+  document.getElementById('cardApk').style.display = t==='apk' ? 'block' : 'none';
+  document.getElementById('tabExport').classList.toggle('on', t==='export');
+  document.getElementById('tabReplace').classList.toggle('on', t==='replace');
+  document.getElementById('tabRpg').classList.toggle('on', t==='rpg');
+  document.getElementById('tabSprite').classList.toggle('on', t==='sprite');
+  document.getElementById('tabLib').classList.toggle('on', t==='lib');
+  document.getElementById('tabApk').classList.toggle('on', t==='apk');
+  if(t!=='lib'){ audPause(); lbClose(); }
+  else { libLoadProjects(); }
+  if(t==='apk'){ refreshApkPreview(); stageScan(true); nativeCheck(true); }
+}
+
+async function apiScan(){
+  if(!online){ document.getElementById('r-status').textContent='后端离线，请先在 Termux 启动后端'; return; }
+  scanRendered = false;
+  document.getElementById('r-list').innerHTML = '';
+  document.getElementById('r-count').textContent = '';
+  document.getElementById('r-status').textContent = '扫描中…';
+  try{
+    let r = await fetch(API+'/api/scan',{method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({src:document.getElementById('r-src').value.trim()})});
+    let j = await r.json();
+    if(!j.ok){ document.getElementById('r-status').textContent = j.msg || '启动失败'; return; }
+    poll();
+  }catch(e){
+    setOnline(false);
+    document.getElementById('r-status').textContent = '请求失败：后端未连接';
+  }
+}
+
+function renderScan(items){
+  const list = document.getElementById('r-list');
+  document.getElementById('r-count').textContent = '共 '+items.length+' 张贴图（只在要改的行填 PNG 路径）';
+  list.innerHTML = items.map(it=>
+    '<div class="r-item">'+
+      '<div class="r-meta">#<b>'+esc(it.path_id)+'</b> · '+esc(it.name||'无名')+' · '+esc(it.w)+'×'+esc(it.h)+' · '+esc(it.fmt)+'</div>'+
+      '<input type="text" class="r-png" data-pid="'+esc(it.path_id)+'" placeholder="新 PNG 绝对路径，如 /storage/emulated/0/改图.png">'+
+    '</div>').join('');
+}
+
+function collectMappings(){
+  return Array.prototype.map.call(document.querySelectorAll('.r-png'), el=>{
+    return {path_id: Number(el.dataset.pid), png: el.value.trim()};
+  }).filter(m=>m.png);
+}
+
+async function apiReplace(){
+  if(!online){ document.getElementById('r-status').textContent='后端离线，请先在 Termux 启动后端'; return; }
+  const name = document.getElementById('r-name').value.trim();
+  if(!name){ document.getElementById('r-status').textContent='请先填写任务名'; return; }
+  const mappings = collectMappings();
+  if(!mappings){ document.getElementById('r-status').textContent='请至少在一张贴图行填写新 PNG 路径'; return; }
+  try{
+    let r = await fetch(API+'/api/replace',{method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({
+        name: name,
+        src: document.getElementById('r-src').value.trim(),
+        mappings: mappings,
+        force_rgba: document.getElementById('r-rgba').checked
+      })});
+    let j = await r.json();
+    if(!j.ok){ document.getElementById('r-status').textContent = j.msg || '启动失败'; return; }
+    localLogs = [];
+    try{ localStorage.removeItem('unity_logs'); }catch(e){}
+    renderLogs();
+    poll();
+  }catch(e){
+    setOnline(false);
+    document.getElementById('r-status').textContent = '请求失败：后端未连接';
+  }
+}
+
+async function apiRpg(){
+  if(!online){ document.getElementById('g-status').textContent='后端离线，请先在 Termux 启动后端'; return; }
+  const src = document.getElementById('g-src').value.trim();
+  const name = document.getElementById('g-name').value.trim();
+  const key = document.getElementById('g-key').value.trim();
+  if(!src){ document.getElementById('g-status').textContent='请填写资源目录'; return; }
+  if(!name){ document.getElementById('g-status').textContent='请先填写任务名'; return; }
+  try{
+    let r = await fetch(API+'/api/rpg',{method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({src:src, name:name, key:key})});
+    let j = await r.json();
+    if(!j.ok){ document.getElementById('g-status').textContent = j.msg || '启动失败'; return; }
+    localLogs = [];
+    try{ localStorage.removeItem('unity_logs'); }catch(e){}
+    renderLogs();
+    poll();
+  }catch(e){
+    setOnline(false);
+    document.getElementById('g-status').textContent = '请求失败：后端未连接';
+  }
+}
+
+function pickSpriteImages(){
+  if(!window.AppBridge || !AppBridge.pickImages){ document.getElementById('v-status').textContent='当前壳版本不支持文件选择，请更新 APK'; return; }
+  AppBridge.pickImages();
+}
+function pickSpriteAudio(){
+  if(!window.AppBridge || !AppBridge.pickAudio){ document.getElementById('v-status').textContent='当前壳版本不支持文件选择，请更新 APK'; return; }
+  AppBridge.pickAudio();
+}
+function onPickedImages(paths){
+  if(!Array.isArray(paths)) paths = [];
+  paths.forEach(p=>{ if(p && vImgs.indexOf(p) < 0) vImgs.push(p); });
+  renderVImgs();
+}
+function onPickedAudio(path){
+  if(path) document.getElementById('v-audio').value = path;
+}
+function renderVImgs(){
+  const box = document.getElementById('v-imglist');
+  document.getElementById('v-imgcount').textContent = vImgs.length ? ('已选 '+vImgs.length+' 张（按此顺序合成）') : '尚未选择图片';
+  box.innerHTML = vImgs.map((p,i)=>
+    '<div class="r-item">'+
+      '<div class="r-meta">#'+(i+1)+' · '+esc(p)+'</div>'+
+      '<button class="ghost" style="margin-top:6px;padding:8px 12px" onclick="removeVImg('+i+')">移除</button>'+
+    '</div>').join('');
+}
+function removeVImg(i){ vImgs.splice(i,1); renderVImgs(); }
+
+async function apiSprite(){
+  if(!online){ document.getElementById('v-status').textContent='后端离线，请先在 Termux 启动后端'; return; }
+  const src = document.getElementById('v-src').value.trim();
+  const name = document.getElementById('v-name').value.trim();
+  const audio = document.getElementById('v-audio').value.trim();
+  if(!name){ document.getElementById('v-status').textContent='请先填写任务名'; return; }
+  if(!vImgs.length && !src){ document.getElementById('v-status').textContent='请选择图片，或填写兜底目录'; return; }
+  const num = (id,d)=>{ let v=parseInt(document.getElementById(id).value,10); return isNaN(v)?d:v; };
+  try{
+    let r = await fetch(API+'/api/sprite',{method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({src:src, images:vImgs, name:name, audio:audio,
+        cols:num('v-cols',4), rows:num('v-rows',1), fps:num('v-fps',12), loop:num('v-loop',1),
+        fw:num('v-fw',0), fh:num('v-fh',0)})});
+    let j = await r.json();
+    if(!j.ok){ document.getElementById('v-status').textContent = j.msg || '启动失败'; return; }
+    localLogs = [];
+    try{ localStorage.removeItem('unity_logs'); }catch(e){}
+    renderLogs();
+    poll();
+  }catch(e){
+    setOnline(false);
+    document.getElementById('v-status').textContent = '请求失败：后端未连接';
+  }
+}
+
+async function run(){
+  const name = document.getElementById('name').value.trim();
+  if(!name){ document.getElementById('status').textContent = '请先填写任务名'; return; }
+  if(!online){ document.getElementById('status').textContent = '后端离线，请先在 Termux 启动后端'; return; }
+  const body = {
+    name: name,
+    src: document.getElementById('src').value.trim(),
+    tex: document.getElementById('tex').checked,
+    sprite: document.getElementById('sprite').checked,
+    audio: document.getElementById('audio').checked,
+    adecode: document.getElementById('adecode').checked,
+    resume: true
+  };
+  try{
+    let r = await fetch(API+'/api/run',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+    let j = await r.json();
+    if(!j.ok){ document.getElementById('status').textContent = j.msg || '启动失败'; return; }
+    localLogs = [];
+    try{ localStorage.removeItem('unity_logs'); }catch(e){}
+    renderLogs();
+    poll();
+  }catch(e){
+    setOnline(false);
+    document.getElementById('status').textContent = '请求失败：后端未连接';
+  }
+}
+
+async function loadHistory(){
+  try{
+    let r = await fetch(API+'/api/history?t='+Date.now());
+    let j = await r.json();
+    let hist = Array.isArray(j.history) ? j.history : [];
+    const dl = document.getElementById('histList');
+    dl.innerHTML = hist.map(h=>'<option value="'+esc(h.name)+'">').join('');
+    const nameEl = document.getElementById('name'), srcEl = document.getElementById('src');
+    if(hist.length){
+      const last = hist[hist.length-1];
+      if(!nameEl.value.trim()){
+        nameEl.value = last.name || '';
+        if(last.src) srcEl.value = last.src;
+        refreshPreview();
+      }
+      document.getElementById('go').textContent = last.finished ? '开始导出' : '继续导出';
+    }
+  }catch(e){}
+}
+
+// ===================== 素材库 =====================
+const LIB_CATS = [
+  {k:'image', label:'图片'}, {k:'sprite', label:'精灵图'},
+  {k:'audio', label:'音频'}, {k:'video', label:'视频'}
+];
+let libProjects = [];
+let libCur = null;
+let libCat = 'image';
+let libItems = [];
+let lbList = [], lbIdx = -1, lbZoom = 1;
+let audQueue = [], audIdx = -1;
+
+function mediaUrl(p){ return API + '/api/file?path=' + encodeURIComponent(p); }
+function fmtSize(b){ b=Number(b)||0; if(b<1024) return b+'B'; if(b<1048576) return (b/1024).toFixed(1)+'K'; return (b/1048576).toFixed(1)+'M'; }
+function fmtTime(s){ s=Math.floor(s||0); return Math.floor(s/60)+':'+String(s%60).padStart(2,'0'); }
+
+async function libLoadProjects(){
+  const box = document.getElementById('libProjList');
+  box.innerHTML = '<div class="tip">加载中…</div>';
+  try{
+    let r = await fetch(API+'/api/projects?t='+Date.now());
+    let j = await r.json();
+    libProjects = (j.ok && j.projects) || [];
+    renderLibProjects();
+  }catch(e){ box.innerHTML = '<div class="tip">后端离线，无法读取素材库</div>'; }
+}
+
+function renderLibProjects(){
+  const box = document.getElementById('libProjList');
+  if(!libProjects.length){
+    box.innerHTML = '<div class="tip">还没有项目。导出/解密/转视频完成后会自动登记，也可在上方手动添加目录。</div>'; return;
+  }
+  box.innerHTML = libProjects.map(p=>{
+    const c = p.counts||{};
+    return '<div class="lib-proj">'+
+      '<div class="p-name">'+esc(p.name||'未命名')+'</div>'+
+      '<div class="p-path">'+esc(p.path)+'</div>'+
+      '<div class="lib-counts">'+
+        '<span>图片 '+(c.image||0)+'</span><span>精灵 '+(c.sprite||0)+'</span>'+
+        '<span>音频 '+(c.audio||0)+'</span><span>视频 '+(c.video||0)+'</span>'+
+      '</div>'+
+      '<div class="p-act">'+
+        '<button onclick="libEnter(\''+p.id+'\')">打开</button>'+
+        '<button class="ghost" onclick="libRemoveProject(\''+p.id+'\')">移除</button>'+
+      '</div></div>';
+  }).join('');
+}
+
+async function libAddProject(){
+  const path = document.getElementById('libPath').value.trim();
+  const name = document.getElementById('libName').value.trim();
+  if(!path){ alert('请填写目录绝对路径'); return; }
+  try{
+    let r = await fetch(API+'/api/projects/add',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({path:path,name:name})});
+    let j = await r.json();
+    if(!j.ok){ alert(j.msg||'添加失败'); return; }
+    document.getElementById('libPath').value=''; document.getElementById('libName').value='';
+    libLoadProjects();
+  }catch(e){ alert('请求失败：后端未连接'); }
+}
+
+async function libRemoveProject(id){
+  try{
+    await fetch(API+'/api/projects/remove',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:id})});
+    libLoadProjects();
+  }catch(e){}
+}
+
+function libEnter(id){
+  libCur = libProjects.find(p=>p.id===id) || null;
+  if(!libCur) return;
+  document.getElementById('libProjView').style.display='none';
+  document.getElementById('libInsideView').style.display='block';
+  document.getElementById('libCurName').textContent = libCur.name+'  ·  '+libCur.path;
+  libCat = 'image';
+  renderLibCats();
+  libLoadMedia();
+}
+
+function libBack(){
+  document.getElementById('libInsideView').style.display='none';
+  document.getElementById('libProjView').style.display='block';
+  audPause();
+  libLoadProjects();
+}
+
+function renderLibCats(){
+  const c = libCur.counts||{};
+  document.getElementById('libCats').innerHTML = LIB_CATS.map(x=>
+    '<button class="'+(libCat===x.k?'on':'')+'" onclick="libSetCat(\''+x.k+'\')">'+x.label+' '+(c[x.k]||0)+'</button>'
+  ).join('');
+}
+
+function libSetCat(k){ libCat=k; renderLibCats(); libLoadMedia(); }
+function libSearch(){ libLoadMedia(); }
+
+async function libLoadMedia(){
+  if(!libCur) return;
+  const q = document.getElementById('libQ').value.trim();
+  const box = document.getElementById('libContent');
+  box.innerHTML = '<div class="tip">加载中…</div>';
+  try{
+    let r = await fetch(API+'/api/media?path='+encodeURIComponent(libCur.path)+'&cat='+libCat+'&q='+encodeURIComponent(q));
+    let j = await r.json();
+    libItems = (j.ok && j.items) || [];
+    renderLibMedia();
+  }catch(e){ box.innerHTML='<div class="tip">后端离线</div>'; }
+}
+
+function renderLibMedia(){
+  const box = document.getElementById('libContent');
+  document.getElementById('libVideoBox').innerHTML='';
+  if(!libItems.length){ box.innerHTML='<div class="tip">该分类暂无文件</div>'; return; }
+  if(libCat==='image' || libCat==='sprite'){
+    lbList = libItems;
+    box.innerHTML = '<div class="lib-grid">'+libItems.map((it,i)=>
+      '<div class="cell" onclick="lbOpen('+i+')">'+
+        '<img src="'+mediaUrl(it.path)+'" loading="lazy">'+
+        '<div class="nm">'+esc(it.name)+'</div>'+
+      '</div>').join('')+'</div>';
+  } else if(libCat==='audio'){
+    audQueue = libItems;
+    box.innerHTML = libItems.map((it,i)=>{
+      const ext = it.name.slice(it.name.lastIndexOf('.')).toLowerCase();
+      const bad = ['.fsb','.bin'].includes(ext);
+      const btn = bad
+        ? '<button class="ghost" disabled>不可播</button>'
+        : '<button class="ghost" onclick="audPlay('+i+')">'+(audIdx===i?'播放中':'播放')+'</button>';
+      return '<div class="lib-row">'+
+        '<div class="ico">🎵</div>'+
+        '<div class="meta"><div class="t">'+esc(it.name)+(bad?' <span class="s">(原始包)</span>':'')+'</div><div class="s">'+fmtSize(it.size)+'</div></div>'+
+        '<div class="act">'+btn+'</div>'+
+      '</div>';
+    }).join('');
+  } else {
+    box.innerHTML = libItems.map((it,i)=>
+      '<div class="lib-row">'+
+        '<div class="ico">🎬</div>'+
+        '<div class="meta"><div class="t">'+esc(it.name)+'</div><div class="s">'+fmtSize(it.size)+'</div></div>'+
+        '<div class="act"><button class="ghost" onclick="libPlayVideo('+i+')">播放</button></div>'+
+      '</div>').join('');
+  }
+}
+
+function libPlayVideo(i){
+  const it = libItems[i]; if(!it) return;
+  document.getElementById('libVideoBox').innerHTML =
+    '<video controls autoplay playsinline style="width:100%;border-radius:12px;margin-top:10px;background:#000" src="'+mediaUrl(it.path)+'"></video>';
+}
+
+// ---- 图片灯箱 ----
+function lbOpen(i){ lbIdx=i; lbZoom=1; lbList=libItems; lbRender(); document.getElementById('lightbox').classList.add('show'); }
+function lbRender(){
+  const it = lbList[lbIdx]; if(!it) return;
+  document.getElementById('lbImg').src = mediaUrl(it.path);
+  document.getElementById('lbTitle').textContent = (lbIdx+1)+'/'+lbList.length+' · '+it.name;
+  lbApplyZoom();
+}
+function lbNav(d){ if(!lbList.length) return; lbIdx=(lbIdx+d+lbList.length)%lbList.length; lbRender(); }
+function lbZoomBy(d){ lbZoom=Math.min(3,Math.max(1,+(lbZoom+d*0.25).toFixed(2))); lbApplyZoom(); }
+function lbReset(){ lbZoom=1; lbApplyZoom(); }
+function lbApplyZoom(){
+  document.getElementById('lbImg').style.transform='scale('+lbZoom+')';
+  document.getElementById('lbZoomLvl').textContent=Math.round(lbZoom*100)+'%';
+}
+function lbClose(){ document.getElementById('lightbox').classList.remove('show'); document.getElementById('lbImg').src=''; }
+function lbShare(){
+  const it=lbList[lbIdx]; if(!it) return;
+  if(window.AppBridge && AppBridge.shareFile) AppBridge.shareFile(it.path);
+  else alert('当前壳版本不支持分享，请更新 APK');
+}
+function lbSave(){
+  const it=lbList[lbIdx]; if(!it) return;
+  if(window.AppBridge && AppBridge.saveToGallery) AppBridge.saveToGallery(it.path);
+  else alert('当前壳版本不支持存相册，请更新 APK');
+}
+
+// ---- 音频播放 ----
+function audPlay(i){
+  audIdx=i; const it=audQueue[i]; if(!it) return;
+  const el=document.getElementById('audEl');
+  el.src=mediaUrl(it.path);
+  el.play().catch(()=>{});
+  document.getElementById('audName').textContent=it.name;
+  document.getElementById('audbar').classList.add('show');
+  renderLibMedia();
+}
+function audToggle(){
+  const el=document.getElementById('audEl');
+  if(!el.src){ if(audQueue.length) audPlay(0); return; }
+  if(el.paused) el.play().catch(()=>{}); else el.pause();
+}
+function audPause(){ const el=document.getElementById('audEl'); if(el) el.pause(); }
+function audNav(d){ if(audQueue.length) audPlay((audIdx+d+audQueue.length)%audQueue.length); }
+function audSeekTo(){
+  const el=document.getElementById('audEl'); const bar=document.getElementById('audSeek');
+  if(el.duration) el.currentTime = el.duration*(bar.value/1000);
+}
+document.getElementById('lbWrap').addEventListener('dblclick', lbReset);
+(function bindAud(){
+  const el=document.getElementById('audEl');
+  el.addEventListener('timeupdate',()=>{
+    const bar=document.getElementById('audSeek');
+    if(el.duration) bar.value=Math.round(el.currentTime/el.duration*1000);
+    document.getElementById('audTime').textContent=fmtTime(el.currentTime)+' / '+fmtTime(el.duration);
+  });
+  el.addEventListener('ended',()=>audNav(1));
+  el.addEventListener('play',()=>document.getElementById('audPlayBtn').textContent='⏸');
+  el.addEventListener('pause',()=>document.getElementById('audPlayBtn').textContent='▶');
+})();
+
+// ===================== APK 直解 =====================
+let apkItems = [];
+let backVer = '';
+let appList = [];
+let appLoaded = false;
+let apkSplits = [];
+
+function fmtSize(b){
+  b = b || 0;
+  if(b >= 1073741824) return (b/1073741824).toFixed(2) + ' GB';
+  if(b >= 1048576) return (b/1048576).toFixed(1) + ' MB';
+  if(b >= 1024) return (b/1024).toFixed(0) + ' KB';
+  return b + ' B';
+}
+
+function stageEl(){ return document.getElementById('a-stageline'); }
+
+let NATIVE_ON = false;
+async function nativeCheck(silent){
+  const el = document.getElementById('a-native');
+  if(!el) return null;
+  try{
+    const r = await fetch(API + '/api/native', {cache:'no-store'});
+    if(r.status === 404){ el.textContent = '解码内核：后端偏旧，没有内核接口（需 v0.9.17-test）'; NATIVE_ON = false; return null; }
+    const j = await r.json();
+    NATIVE_ON = !!j.on;
+    if(j.on){
+      el.textContent = '解码内核：原生 libtexdec.so 已启用（' + (j.compiler||'?').split('/').pop() + '）· ETC/BC/ASTC/PVRTC/ATC/Crunch 全走 C, 比纯 Python 快约 90~150 倍';
+      el.style.color = '#7ee787';
+    }else if(j.building){
+      el.textContent = '解码内核：编译中…（手机约 40~90 秒）';
+      el.style.color = '';
+    }else if(!j.compiler){
+      el.textContent = '解码内核：未编译 · 没找到 C++ 编译器，先执行 pkg install clang';
+      el.style.color = '#ffab70';
+    }else{
+      el.textContent = '解码内核：未编译 · 当前走纯 Python（可点右侧编译，提速约 90 倍）';
+      el.style.color = '#ffab70';
+    }
+    return j;
+  }catch(e){
+    el.textContent = '解码内核：检测失败（后端离线？）';
+    return null;
+  }
+}
+async function nativeBuild(btnEv){
+  if(btnEv){ btnEv.disabled = true; btnEv.textContent = '编译中…'; }
+  const el = document.getElementById('a-native');
+  if(el){ el.textContent = '解码内核：正在解包源码并编译，手机约 40~90 秒，别退出…'; el.style.color = ''; }
+  try{
+    const r = await fetch(API + '/api/native/build', {method:'POST'});
+    const j = await r.json();
+    if(j.ok){
+      if(el){ el.textContent = '解码内核：编译成功，原生已启用（' + (j.compiler||'') + '）'; el.style.color = '#7ee787'; }
+      alert('编译成功，之后的压缩纹理解码会走原生库。\n速度提升约 90~150 倍。');
+    }else{
+      const msg = (j.err || '编译失败') + '\n\n' + (j.log || '').slice(-1200);
+      if(el){ el.textContent = '解码内核：' + (j.err || '编译失败'); el.style.color = '#ff7b72'; }
+      alert(msg);
+    }
+    NATIVE_ON = !!j.on;
+  }catch(e){
+    if(el){ el.textContent = '解码内核：请求失败（编译太久超时？稍后点检测内核看看）'; }
+    alert('请求失败: ' + e);
+  }finally{
+    if(btnEv){ btnEv.disabled = false; btnEv.textContent = '编译解码内核'; }
+    nativeCheck(true);
+  }
+}
+function busyBtn(id, text){
+  const b = document.getElementById(id);
+  if(!b) return function(){};
+  const old = b.textContent;
+  b.disabled = true;
+  b.textContent = text;
+  return function(){ b.disabled = false; b.textContent = old; };
+}
+
+async function stageScan(silent){
+  const el = stageEl();
+  if(!online){ el.textContent = '临时残留：后端离线'; el.style.color=''; return null; }
+  const releaseScan = silent ? function(){} : busyBtn('btn-stage-scan', '检测中…');
+  if(!silent){ el.textContent = '临时残留：检测中…'; el.style.color=''; }
+  try{ return await _stageScanInner(el, silent); }
+  finally { releaseScan(); }
+}
+
+async function _stageScanInner(el, silent){
+  try{
+    const r = await fetch(API+'/api/stage/scan');
+    if(!r.ok){
+      el.textContent = '临时残留：后端 v'+(backVer||'?')+' 无此接口，需更新到 v0.9.14-test';
+      el.style.color = '#ff9d3c';
+      if(!silent) alert('后端太旧（'+(backVer||'未知')+'），没有残留检测接口。\n请更新 ~/unity_img_tool.py 到 v0.9.14-test 以上。');
+      return null;
+    }
+    const j = await r.json();
+    const n = (j.items||[]).length;
+    if(!n){ el.textContent = '临时残留：无'; el.style.color = ''; return j; }
+    el.textContent = '临时残留：' + n + ' 个 · ' + fmtSize(j.total);
+    el.style.color = '#ff9d3c';
+    if(!silent){
+      const lines = j.items.slice(0, 8).map(i => '· ' + i.name + '  ' + fmtSize(i.bytes) + ' / ' + i.files + ' 文件');
+      if(n > 8) lines.push('… 另有 ' + (n-8) + ' 个');
+      alert('发现 ' + n + ' 个残留目录，共 ' + fmtSize(j.total) + '\n' + lines.join('\n'));
+    }
+    return j;
+  }catch(e){
+    el.textContent = '临时残留：检测失败';
+    if(!silent) alert('检测失败: ' + e);
+    return null;
+  }
+}
+
+async function stageClean(){
+  if(!online){ alert('后端离线，请先在 Termux 启动后端'); return; }
+  const j0 = await stageScan(true);
+  if(!j0) return;
+  const n = (j0.items||[]).length;
+  if(!n){ alert('没有残留目录，不用清'); return; }
+  const busy = j0.busy ? '\n当前正在跑的任务目录会被跳过。' : '';
+  if(!confirm('将删除 ' + n + ' 个临时残留目录，释放约 ' + fmtSize(j0.total) + '。' + busy + '\n\n确定？')) return;
+  const releaseClean = busyBtn('btn-stage-clean', '清理中…');
+  const elc = stageEl();
+  if(elc){ elc.textContent = '临时残留：清理中，' + fmtSize(j0.total) + ' 正在删除…'; elc.style.color = '#ff9d3c'; }
+  try{
+    const r = await fetch(API+'/api/stage/clean', {method:'POST',
+      headers:{'Content-Type':'application/json'}, body:'{}'});
+    const j = await r.json();
+    let msg = '已删除 ' + (j.removed||0) + ' 个，释放 ' + fmtSize(j.freed||0);
+    if((j.skipped||[]).length) msg += '\n跳过 ' + j.skipped.length + ' 个：\n' + j.skipped.join('\n');
+    alert(msg);
+    stageScan(true);
+  }catch(e){ alert('清理失败: ' + e); }
+  finally { releaseClean(); }
+}
+
+function apkListApps(){
+  if(!(window.AppBridge && AppBridge.listApps)){ alert('当前壳版本不支持读取应用列表，请更新 APK'); return; }
+  document.getElementById('a-apps').innerHTML = '<div class="tip">读取已安装应用…（首次读拼音稍慢）</div>';
+  document.getElementById('a-apps-btn').disabled = true;
+  AppBridge.listApps();
+}
+
+function onApps(arr){
+  document.getElementById('a-apps-btn').disabled = false;
+  appLoaded = true;
+  appList = Array.isArray(arr) ? arr : [];
+  document.getElementById('a-apps').dataset.loaded = '1';
+  apkFilterApps();
+}
+
+function _norm(x){ return String(x==null?'':x).toLowerCase().replace(/\s+/g,''); }
+
+function appScore(a, q){
+  if(!q) return 0;
+  const L=_norm(a.n), P=_norm(a.py), I=_norm(a.ini), K=_norm(a.p);
+  if(L===q||K===q||P===q||I===q) return 100;
+  if(L.indexOf(q)===0||K.indexOf(q)===0) return 92;
+  if(P.indexOf(q)===0) return 86;
+  if(I.indexOf(q)===0) return 84;
+  if(L.indexOf(q)>0||K.indexOf(q)>0) return 70;
+  if(P.indexOf(q)>=0) return 62;
+  if(I.indexOf(q)>=0) return 60;
+  return -1;
+}
+
+function apkFilterApps(){
+  const box = document.getElementById('a-apps');
+  if(!appLoaded){ box.innerHTML = ''; return; }
+  const q = _norm(document.getElementById('a-q').value);
+  let list = appList.map(a=>({a:a, s:appScore(a, q)}));
+  if(q) list = list.filter(x=>x.s>=0);
+  list.sort((x,y)=> (y.s-x.s) || String(x.a.n).localeCompare(String(y.a.n), 'zh'));
+  list = list.slice(0, 60);
+  if(!list.length){ box.innerHTML = '<div class="tip">'+(q?'没匹配的应用，换个关键词试试':'没有可读的第三方应用')+'</div>'; return; }
+  box.innerHTML = list.map(({a})=>{
+    const sp = (a.sp && a.sp.length) ? ' · 分包 '+a.sp.length : '';
+    return '<div class="lib-row" data-pkg="'+esc(a.p)+'" onclick="apkChooseApp(this.dataset.pkg)">'+
+      '<div class="ico">📱</div>'+
+      '<div class="meta"><div class="t">'+esc(a.n)+'</div>'+
+      '<div class="s">'+esc(a.p)+sp+' · '+fmtSize(a.sz)+'</div></div>'+
+      '<div class="act"><span class="s">'+(a.py?esc(a.ini):'')+'</span></div>'+
+    '</div>';
+  }).join('');
+}
+
+function apkChooseApp(pkg){
+  const a = appList.find(x=>x.p===pkg); if(!a) return;
+  try{
+    document.querySelectorAll('#a-apps .lib-row').forEach(function(el){
+      el.classList.toggle('sel', el.dataset.pkg === pkg);
+    });
+  }catch(e){}
+  apkSplits = Array.isArray(a.sp) ? a.sp.slice() : [];
+  const all = [a.a].concat(apkSplits);
+  document.getElementById('a-apk').value = all.join('\n');
+  if(!document.getElementById('a-name').value.trim())
+    document.getElementById('a-name').value = a.n;
+  refreshApkPreview();
+  const n = all.length;
+  document.getElementById('a-list').innerHTML =
+    '<div class="tip">已选：'+esc(a.n)+'（'+(n>1?('主包 + '+(n-1)+' 个分包'):'单包')+'）</div>';
+}
+
+
+function refreshApkPreview(){
+  const p = document.getElementById('a-apk').value.trim();
+  const n = document.getElementById('a-name').value.trim() ||
+            (p ? p.split('/').pop().replace(/\.[^.]+$/, '') : '');
+  document.getElementById('a-outprev').textContent = '输出: /storage/emulated/0/' + (n || '<任务名>');
+}
+
+function apkPick(){
+  if(window.AppBridge && AppBridge.pickApk) AppBridge.pickApk();
+  else alert('当前壳版本不支持选 APK，请手动填路径');
+}
+
+function onPickedApk(p){
+  if(!p) return;
+  document.getElementById('a-apk').value = p;
+  refreshApkPreview();
+}
+
+async function apkScanList(){
+  const box = document.getElementById('a-list');
+  box.innerHTML = '<div class="tip">扫描中…</div>';
+  try{
+    let r = await fetch(API+'/api/apk/scan?t='+Date.now());
+    let j = await r.json();
+    apkItems = (j.ok && j.items) || [];
+    renderApkList();
+  }catch(e){ box.innerHTML = '<div class="tip">后端离线，无法扫描</div>'; }
+}
+
+function renderApkList(){
+  const box = document.getElementById('a-list');
+  if(!apkItems.length){ box.innerHTML = '<div class="tip">没扫到 apk。可点「选择 APK」，或手动填绝对路径。</div>'; return; }
+  box.innerHTML = apkItems.map((it,i)=>
+    '<div class="lib-row" onclick="apkChoose('+i+')">'+
+      '<div class="ico">📦</div>'+
+      '<div class="meta"><div class="t">'+esc(it.name)+'</div><div class="s">'+esc(it.path)+'</div></div>'+
+      '<div class="act"><span class="s">'+fmtSize(it.size)+'</span></div>'+
+    '</div>').join('');
+}
+
+function apkChoose(i){
+  const it = apkItems[i]; if(!it) return;
+  document.getElementById('a-apk').value = it.path;
+  refreshApkPreview();
+}
+
+async function apkStart(){
+  const paths = document.getElementById('a-apk').value.split('\n')
+                  .map(x=>x.trim()).filter(Boolean);
+  const apk = paths[0] || '';
+  if(!apk){ alert('请先选择或填写 APK 路径'); return; }
+  if(!online){ alert('后端离线，请先在 Termux 启动后端'); return; }
+  if(backVer && cmpVer(backVer, '0.9.4') < 0){
+    alert('Termux 里的后端还是 ' + backVer + '，没有 APK 直解接口。\n请先把后端更新到 v0.9.5-test 再重试。');
+    return;
+  }
+  const body = {
+    apk: apk,
+    apks: paths,
+    name: document.getElementById('a-name').value.trim(),
+    tex: document.getElementById('a-tex').checked,
+    sprite: document.getElementById('a-sprite').checked,
+    audio: document.getElementById('a-audio').checked,
+    decode: document.getElementById('a-decode').checked,
+    generic: document.getElementById('a-generic').checked
+  };
+  document.getElementById('a-go').disabled = true;
+  localLogs.push('──── ' + new Date().toLocaleTimeString('zh-CN',{hour12:false}) + ' 新任务开始 ────');
+  stashLogs(); renderLogs();
+  try{
+    let r = await fetch(API+'/api/apk', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(body)});
+    if(!r.ok){ alert('后端返回 HTTP '+r.status+'，多半是后端版本太旧（'+(backVer||'未知')+'），请更新 ~/unity_img_tool.py'); document.getElementById('a-go').disabled = false; return; }
+    let j = await r.json();
+    if(!j.ok){ alert(j.msg || '启动失败'); document.getElementById('a-go').disabled = false; return; }
+    document.getElementById('a-status').textContent = '已启动，输出: ' + j.out_dir;
+    poll();
+  }catch(e){
+    alert('请求失败：后端未连接或无 /api/apk 接口（后端版本 ' + (backVer||'未知') + '）');
+    document.getElementById('a-go').disabled = false;
+  }
+}
+
+function cmpVer(a, b){
+  const x = String(a).split('.').map(n=>parseInt(n,10)||0);
+  const y = String(b).split('.').map(n=>parseInt(n,10)||0);
+  for(let i=0;i<Math.max(x.length,y.length);i++){
+    const d = (x[i]||0) - (y[i]||0);
+    if(d) return d;
+  }
+  return 0;
+}
+
+function updApk(s){
+  const busy = s.running || s.paused;
+  const etcInfo = (s.etcdec || s.unsup)
+      ? ' · 压缩纹理解出 ' + (s.etcdec||0) + (s.unsup ? (' · 待转译 ' + s.unsup) : '')
+      : '';
+  document.getElementById('a-go').disabled = busy;
+  document.getElementById('a-ok').textContent = s.ok;
+  document.getElementById('a-fail').textContent = s.fail;
+  document.getElementById('a-skip').textContent = s.skip;
+  document.getElementById('a-proc').textContent = s.processed+'/'+s.total;
+  const p = s.total ? Math.round(s.processed/s.total*100) : 0;
+  document.getElementById('a-bar').style.width = p+'%';
+  const st = document.getElementById('a-status');
+  if(s.paused){ st.textContent = '已暂停，点「继续」接着跑'; }
+  else if(s.phase==='unpack'){ st.textContent = '解出 APK 内数据… '+(s.cur||''); }
+  else if(s.phase==='generic'){ st.textContent = '直读包内媒体… '+(s.cur||''); }
+  else if(s.phase==='godot_scan'){ st.textContent = '扫描包内条目…'; }
+  else if(s.phase==='godot'){ st.textContent = 'Godot 提取中… '+s.processed+'/'+s.total+' '+(s.cur||'')+etcInfo; }
+  else if(s.phase==='rpgmv_scan'){ st.textContent = 'RPG Maker MV/MZ · 扫描 www 素材…'; }
+  else if(s.phase==='rpgmv'){ st.textContent = 'RPG Maker 搬运中… '+s.processed+'/'+s.total+' '+(s.cur||''); }
+  else if(s.phase==='loading'){ st.textContent = '加载序列化文件…(此阶段无逐条进度)'; }
+  else if(s.running){ st.textContent = '导出中… 当前: '+(s.cur||''); }
+  else if(s.done && s.error){ st.textContent = '出错: ' + s.error; }
+  else if(s.done){ st.textContent = '结束 · 成功 '+s.ok+' / 失败 '+s.fail+etcInfo+(s.out_dir?(' · 目录: '+s.out_dir):''); }
+  else { st.textContent = (backVer && cmpVer(backVer, APP_VER) < 0)
+      ? '待开始（后端 v'+backVer+' 偏旧，跑完不会显示结果，请更新后端到 v'+APP_VER+'）'
+      : '待开始'; }
+}
+
+function openTermux(){ if(window.AppBridge){ AppBridge.openTermux(); } }
+
+async function togglePause(){
+  const pausing = !pausedFlag;
+  try{
+    let r = await fetch(API+(pausing?'/api/pause':'/api/resume'),{method:'POST'});
+    await r.json(); poll();
+  }catch(e){
+    setOnline(false);
+    document.getElementById('status').textContent = '请求失败：后端未连接';
+  }
+}
+
+refreshPreview();
+refreshRpgPreview();
+refreshVPreview();
+renderLogs();
+poll();
+setInterval(()=>{ if(!online) poll(); }, 2000);
+</script>
+</body>
+</html>
