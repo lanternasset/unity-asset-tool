@@ -33,14 +33,21 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-      - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
-
+      # The runner image already ships an Android SDK at $ANDROID_HOME.
+      # Do NOT use android-actions/setup-android: it tries to install the
+      # retired "tools" package and exits with code 1 on current images.
       - name: Install platform 33 and build-tools 33.0.3
         run: |
-          sdkmanager --install "platforms;android-33" "build-tools;33.0.3" > /dev/null
-          echo "SDK root: $ANDROID_HOME"
+          set -e
+          echo "ANDROID_HOME=$ANDROID_HOME"
+          SDKM="$(ls -d "$ANDROID_HOME"/cmdline-tools/*/bin/sdkmanager | tail -n 1)"
+          echo "using sdkmanager: $SDKM"
+          yes | "$SDKM" --licenses > /dev/null || true
+          "$SDKM" --install "platforms;android-33" "build-tools;33.0.3"
+          echo "--- build-tools ---"
           ls "$ANDROID_HOME/build-tools"
+          echo "--- platforms ---"
+          ls "$ANDROID_HOME/platforms"
 
       - name: Build APK
         working-directory: img_apk
