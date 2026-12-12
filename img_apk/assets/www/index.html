@@ -8,11 +8,12 @@
 :root{--bg:#121417;--card:#1c1f26;--line:#2c313a;--txt:#e6e9ee;--sub:#9aa3af;--acc:#4fd1a5;--acc2:#6c8cff;--warn:#ffb454;--err:#ff6b6b}
 *{box-sizing:border-box;margin:0;padding:0}
 body{background:var(--bg);color:var(--txt);font-family:-apple-system,"PingFang SC","Noto Sans CJK",sans-serif;padding:16px;max-width:720px;margin:0 auto}
-.top{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin-bottom:12px}
+.top{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin-bottom:12px;flex-wrap:wrap;row-gap:8px}
 .top>div:first-child{min-width:0;flex:1}
 h1{font-size:16px;line-height:1.35}
 .ver{color:var(--sub);font-size:12px;margin-top:3px}
-.pill{display:flex;align-items:center;gap:7px;font-size:12px;color:var(--sub);border:1px solid var(--line);border-radius:99px;padding:6px 10px;white-space:nowrap;flex:none}
+.pill{display:flex;align-items:center;gap:7px;font-size:12px;color:var(--sub);border:1px solid var(--line);border-radius:99px;padding:6px 10px;white-space:nowrap;flex:none;margin-left:auto;max-width:58%;min-width:0;overflow:hidden}
+#stateText{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .dot{width:9px;height:9px;border-radius:50%;background:#666}
 .dot.on{background:var(--acc)}
 .dot.off{background:var(--err)}
@@ -47,6 +48,7 @@ button.ghost{background:transparent;color:var(--txt);border:1px solid var(--line
 .log{margin-top:12px;background:#0d0f12;border:1px solid var(--line);border-radius:10px;padding:10px;height:170px;overflow-y:auto;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px;color:#c7cdd6}
 .log div{padding:2px 0}
 .err{color:var(--err);white-space:pre-wrap;margin-top:10px;font-size:12px}
+.cap{font-size:11px;color:var(--sub);line-height:1.6;margin:-4px 0 14px;opacity:.85}
 .warnbar{display:none;background:rgba(255,180,84,.1);border:1px solid var(--warn);border-radius:12px;padding:12px 14px;margin-bottom:14px;font-size:13px;color:var(--warn);line-height:1.7}
 .warnbar.show{display:block}
 .tip{color:var(--sub);font-size:12px;margin-top:8px;line-height:1.6}
@@ -109,7 +111,7 @@ button.ghost{background:transparent;color:var(--txt);border:1px solid var(--line
 <body>
 <div class="top">
   <div>
-    <h1>素材导出 / 替换 / RPG 解密 / 转视频 / 素材库 / APK直解</h1>
+    <h1>Unity 素材导出</h1>
     <div class="ver" id="verline"></div>
   </div>
   <div class="pill"><span class="dot" id="dot"></span><span id="stateText">检测中…</span></div>
@@ -136,6 +138,7 @@ button.ghost{background:transparent;color:var(--txt);border:1px solid var(--line
   <button class="tab" id="tabLib" onclick="switchTab('lib')">素材库</button>
   <button class="tab" id="tabApk" onclick="switchTab('apk')">APK直解</button>
 </div>
+<div class="cap">内置 ETC/ETC2/ASTC/PVRTC/BC/ATC/Crunch 解码 · PKM/PVR/KTX2 容器 · 全程手机端完成</div>
 
 <!-- ============ APK 直解 ============ -->
 <div class="card" id="cardApk" style="display:none">
@@ -437,7 +440,7 @@ try{ localLogs = JSON.parse(localStorage.getItem('unity_logs')||'[]')||[]; }catc
 
 function renderVer(){
   const el = document.getElementById('verline');
-  if(el) el.textContent = 'v' + APP_VER + '-test · APK 直解(Unity / Godot / RPG Maker) + 内置 ETC/ETC2/ASTC/PVRTC/BC/ATC/Crunch 解码(纯Python/原生双路) + PKM/PVR/KTX2(Basis UASTC) 容器 + 未转换分级归档 + 临时残留检测/清理';
+  if(el) el.textContent = 'v' + APP_VER + '-test · Unity / Godot / RPG Maker';
 }
 renderVer();
 
@@ -522,7 +525,7 @@ async function bootBackend(){
     booting = false;
     if(btn){ btn.disabled = false; btn.textContent = '唤醒 Termux 并启动'; }
   }
-  if(online){ if(t) t.textContent = '后端已连接'; return; }
+  if(online){ if(t) t.textContent = 'v' + APP_VER + '-test'; return; }
   const cmd = "mkdir -p ~/.termux; echo allow-external-apps=true >> ~/.termux/termux.properties; cat ~/.termux/termux.properties";
   let copied = false;
   try{ if(window.AppBridge && AppBridge.copyText){ AppBridge.copyText(cmd); copied = true; } }catch(e){}
@@ -545,7 +548,7 @@ function setOnline(ok){
   if(ok){
     const stale = backVer && cmpVer(backVer, APP_VER) < 0;
     dot.className = stale ? 'dot wait' : 'dot on';
-    t.textContent = backVer ? ('后端 v' + backVer + (stale ? ' · 建议更新' : '')) : '后端已连接';
+    t.textContent = backVer ? ('v' + backVer + (stale ? ' · 建议更新' : '')) : '后端离线';
   }
   else { dot.className='dot off'; t.textContent='后端离线'; }
   document.getElementById('warnbar').classList.toggle('show', !ok);
@@ -1432,8 +1435,8 @@ setInterval(()=>{ if(!online) poll(); }, 2000);
   "use strict";
   var EN = {
  "Unity 素材导出 / 替换": "Unity Asset Extract / Replace",
- "素材导出 / 替换 / RPG 解密 / 转视频 / 素材库 / APK直解": "Extract · Replace · RPG Decrypt · Video · Gallery · APK",
- "v0.9.30-test · APK 直解(Unity / Godot / RPG Maker) + 内置 ETC/ETC2/ASTC/PVRTC/BC/ATC/Crunch 解码(纯Python/原生双路) + PKM/PVR/KTX2(Basis UASTC) 容器 + 未转换分级归档 + 临时残留检测/清理": "v0.9.30-test · APK direct extraction (Unity / Godot / RPG Maker) + built-in ETC/ETC2/ASTC/PVRTC/BC/ATC/Crunch decoding (pure Python / native) + PKM/PVR/KTX2 (Basis UASTC) containers + a staging area for unconverted assets + temp leftover check / cleanup",
+ "Unity 素材导出": "Unity Asset Tool",
+ "内置 ETC/ETC2/ASTC/PVRTC/BC/ATC/Crunch 解码 · PKM/PVR/KTX2 容器 · 全程手机端完成": "Built-in ETC/ETC2/ASTC/PVRTC/BC/ATC/Crunch decoding · PKM/PVR/KTX2 containers · runs fully on-device",
  "后端离线": "Backend offline",
  "触感 · 开": "Haptics · On",
  "后端未连接。点下面的按钮让壳自己拉起 Termux 里的后端，不用再手打命令。": "Backend not connected. Tap the button below and the shell will start the backend inside Termux for you — no typing needed.",
@@ -1581,7 +1584,7 @@ setInterval(()=>{ if(!online) poll(); }, 2000);
     [/^切帧中… 已遍历 (\d+) 张表$/, "Slicing… $1 sheets"],
     [/^ffmpeg 编码中… (\d+)\/(\d+) 帧$/, "ffmpeg encoding… $1/$2 frames"],
     [/^处理中… 当前: (.*)$/, "Processing… current: $1"],
-    [/^后端 v(.*) · 建议更新$/, "Backend v$1 · update recommended"],
+    [/^v([\d.]+-test) · 建议更新$/, "v$1 · outdated"],
     [/^后端 v(.*)$/, "Backend v$1"],
     [/^待开始（后端 v(.*) 偏旧，跑完不会显示结果，请更新后端到 v(.*)）$/, "Idle (backend v$1 is outdated — results won't show; update the backend to v$2)"],
     [/^待开始.*$/, "Idle"],
@@ -1635,7 +1638,6 @@ setInterval(()=>{ if(!online) poll(); }, 2000);
     [/^没扫到 apk。.*$/, "No APK found. Tap Pick APK, or type an absolute path."],
     [/^该分类暂无文件$/, "No files in this category"],
     [/^加载中…$/, "Loading…"],
-    [/^v([\d.]+-test) · APK 直解.*$/, "v$1 · APK direct extraction (Unity / Godot / RPG Maker) + built-in ETC/ETC2/ASTC/PVRTC/BC/ATC/Crunch decoding (pure Python / native) + PKM/PVR/KTX2 (Basis UASTC) containers + a staging area for unconverted assets + temp leftover check / cleanup"],
     [/^25 秒没连上，命令是发出去了的（返回 (.*)），但 Termux 那边没把它跑起来。[\s\S]*$/, "No connection after 25 s. The command was sent (returned $1) but Termux never ran it.\n\nAlmost always this means \"external command\" is off in Termux, so the command is dropped.\n\nFix it, then:\n1) swipe Termux away from recents (fully close)\n2) reopen Termux and paste the fix command\n3) close and reopen once more, then tap Start backend again"],
     [/^Termux 里的后端还是 (.*)，没有 APK 直解接口。[\s\S]*$/, "The backend in Termux is still $1 and has no APK direct-extraction API.\nUpdate the backend to v0.9.5-test or newer and retry."],
     [/^请求失败：后端未连接或无 \/api\/apk 接口（后端版本 (.*)）$/, "Request failed: backend offline or no /api/apk endpoint (backend version $1)"],
