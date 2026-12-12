@@ -4,7 +4,7 @@
 
 **在手机上直接解包 Unity / Godot / RPG Maker 游戏，导出贴图、精灵、音频——免 root、免电脑。**
 
-[![License: AGPL v3](https://img.shields.io/badge/License-AGPL_v3-blue.svg)](LICENSE)
+[![License: AGPL v3](https://img.shields.io/badge/License-AGPL_v3-blue.svg)](LICENSE) ![Status: beta](https://img.shields.io/badge/status-beta-orange)
 
 ![总览](docs/screenshots/00-overview.png)
 
