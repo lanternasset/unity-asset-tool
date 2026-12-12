@@ -1,0 +1,91 @@
+name: Bug report
+description: Something failed while extracting, decrypting, replacing or composing
+title: "[Bug] "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for the report. A bug report without a log is almost impossible to act on — please paste the last ~40 lines of `~/unity_tool.log` below.
+
+  - type: input
+    id: version
+    attributes:
+      label: Tool version
+      description: Shown as `backend v0.9.x` in the app header, plus the APK versionCode.
+      placeholder: "0.9.31-test / versionCode 46"
+    validations:
+      required: true
+
+  - type: input
+    id: device
+    attributes:
+      label: Device and Android version
+      placeholder: "iQOO Neo11, Android 15, OriginOS 6"
+    validations:
+      required: true
+
+  - type: dropdown
+    id: area
+    attributes:
+      label: Which part failed
+      options:
+        - APK direct extraction
+        - Export from an unpacked dir
+        - Texture replacement
+        - RPG Maker decryption
+        - Frames to video
+        - Asset browser
+        - Backend won't start / app shows a grey dot
+        - Other
+    validations:
+      required: true
+
+  - type: dropdown
+    id: engine
+    attributes:
+      label: Game engine (if known)
+      options:
+        - Unity (Mono)
+        - Unity (IL2CPP)
+        - Godot 3
+        - Godot 4
+        - RPG Maker MV / MZ
+        - Not sure
+    validations:
+      required: false
+
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Pick the APK ...
+        2. Tick Texture2D + Sprite ...
+        3. Start ...
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected
+    attributes:
+      label: What you expected vs what happened
+
+  - type: textarea
+    id: log
+    attributes:
+      label: Log
+      description: Output of `bash ~/unity_tool.sh log`, or the tail of `~/unity_tool.log`. Crash stack goes to `~/.unity_crash.log`.
+      render: text
+    validations:
+      required: true
+
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Before submitting
+      options:
+        - label: Battery optimisation is set to "Unrestricted" for both Termux and the app
+          required: false
+        - label: I ran `bash ~/unity_tool.sh check`
+          required: false

@@ -1,0 +1,66 @@
+name: Build APK
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'img_apk/**'
+      - '.github/workflows/build.yml'
+  pull_request:
+    paths:
+      - 'img_apk/**'
+  workflow_dispatch:
+  release:
+    types: [published]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install platform 33 and build-tools 33.0.3
+        run: |
+          sdkmanager --install "platforms;android-33" "build-tools;33.0.3" > /dev/null
+          echo "SDK root: $ANDROID_HOME"
+          ls "$ANDROID_HOME/build-tools"
+
+      - name: Build APK
+        working-directory: img_apk
+        run: bash build.sh
+
+      - name: Show result
+        working-directory: img_apk
+        run: |
+          ls -l *.apk
+          md5sum *.apk
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: unity-asset-tool-apk
+          path: img_apk/*.apk
+          if-no-files-found: error
+
+      - name: Attach APK to the published release
+        if: github.event_name == 'release'
+        uses: softprops/action-gh-release@v2
+        with:
+          files: img_apk/*.apk

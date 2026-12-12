@@ -380,7 +380,7 @@ button.ghost{background:transparent;color:var(--txt);border:1px solid var(--line
 
 <script>
 const API = 'http://127.0.0.1:8080';
-const APP_VER = '0.9.30';
+const APP_VER = '0.9.31';
 let online = false;
 let timer = null;
 let pausedFlag = false;
@@ -1426,5 +1426,357 @@ renderLogs();
 poll();
 setInterval(()=>{ if(!online) poll(); }, 2000);
 </script>
+<script>
+/* ===== i18n: 中文原文为 key，运行时切英文；默认跟随系统语言 ===== */
+(function(){
+  "use strict";
+  var EN = {
+ "Unity 素材导出 / 替换": "Unity Asset Extract / Replace",
+ "素材导出 / 替换 / RPG 解密 / 转视频 / 素材库 / APK直解": "Extract · Replace · RPG Decrypt · Video · Gallery · APK",
+ "v0.9.30-test · APK 直解(Unity / Godot / RPG Maker) + 内置 ETC/ETC2/ASTC/PVRTC/BC/ATC/Crunch 解码(纯Python/原生双路) + PKM/PVR/KTX2(Basis UASTC) 容器 + 未转换分级归档 + 临时残留检测/清理": "v0.9.30-test · APK direct extraction (Unity / Godot / RPG Maker) + built-in ETC/ETC2/ASTC/PVRTC/BC/ATC/Crunch decoding (pure Python / native) + PKM/PVR/KTX2 (Basis UASTC) containers + a staging area for unconverted assets + temp leftover check / cleanup",
+ "后端离线": "Backend offline",
+ "触感 · 开": "Haptics · On",
+ "后端未连接。点下面的按钮让壳自己拉起 Termux 里的后端，不用再手打命令。": "Backend not connected. Tap the button below and the shell will start the backend inside Termux for you — no typing needed.",
+ "唤醒 Termux 并启动": "Wake Termux and start",
+ "点它会自动跳到 Termux、把后端拉起来、再切回来。屏幕闪一下是正常的。": "It jumps to Termux, starts the backend, then comes back. A brief screen flash is normal.",
+ "复制启动命令": "Copy start command",
+ "重新检测": "Recheck",
+ "打开 Termux": "Open Termux",
+ "导出素材": "Export",
+ "贴图替换": "Replace",
+ "RPG 解密": "RPG",
+ "转视频": "Video",
+ "素材库": "Gallery",
+ "APK直解": "APK",
+ "从已安装应用选（推荐，直接读 /data/app 里的包）": "Pick an installed app (recommended — reads the package in /data/app)",
+ "读取已安装应用": "List installed apps",
+ "扫描存储里的 apk": "Scan APKs on storage",
+ "APK 路径（选中后自动填入，也可手填绝对路径）": "APK path (auto-filled when you pick; you can also type an absolute path)",
+ "用文件管理器选 APK": "Pick APK with a file manager",
+ "任务名（输出文件夹名，留空取 APK 文件名）": "Task name (output folder; empty = APK file name)",
+ "输出: /storage/emulated/0/<任务名>": "Output: /storage/emulated/0/<task>",
+ "Texture2D 贴图": "Texture2D textures",
+ "Sprite 精灵图": "Sprite sheets",
+ "音频 AudioClip": "AudioClips",
+ "FSB5 转 WAV": "FSB5 to WAV",
+ "直读包内现成图片/音频/视频": "Pull ready-made images / audio / video out of the package",
+ "开始直解": "Start extraction",
+ "待开始": "Idle",
+ "成功": "OK",
+ "失败": "Failed",
+ "空引用": "Null refs",
+ "已处理": "Processed",
+ "临时残留：未检测": "Temp leftovers: not checked",
+ "检测残留": "Check leftovers",
+ "清除残留": "Clean leftovers",
+ "解码内核：未检测": "Decoder core: not checked",
+ "检测内核": "Check core",
+ "编译解码内核": "Build decoder core",
+ "流程：选 APK → 自动判引擎（Unity / IL2CPP / RPG / 通用）→ 只把必要数据解到临时目录走原导出管线（不整包解压，省空间）→ 包里现成的 png/jpg/webp/ogg/mp3/m4a 直接捡出 → 产物落 /storage/emulated/0/<任务名>/ 并自动登记素材库。分包安装的 xapk/apks 不合并子包。": "Flow: pick an APK → engine is auto-detected (Unity / IL2CPP / RPG / generic) → only the needed data is unpacked to a temp dir and fed into the normal pipeline (no full unpack, saves space) → ready-made png/jpg/webp/ogg/mp3/m4a are pulled out directly → output lands in /storage/emulated/0/<task>/ and is registered in the library. For split installs (xapk/apks) sub-packages are not merged.",
+ "任务名（本次输出文件夹名，必填）": "Task name (output folder, required)",
+ "资源目录（APK 解包后的平铺目录）": "Source dir (the flattened output of an unpacked APK)",
+ "音频解码为 WAV（需 Termux 装 vgmstream）": "Decode audio to WAV (needs vgmstream installed in Termux)",
+ "开始导出": "Start export",
+ "暂停": "Pause",
+ "资源目录（与导出同一个解包目录）": "Source dir (same unpacked dir as export)",
+ "任务名（替换产物输出文件夹名）": "Task name (output folder for replaced assets)",
+ "扫描贴图清单": "Scan texture list",
+ "统一转 RGBA32（推荐，避开 Alpha8/RGB24 通道错配）": "Convert to RGBA32 (recommended — avoids Alpha8/RGB24 channel mismatch)",
+ "执行替换并另存": "Replace and save as new",
+ "流程：先扫描列出贴图 → 在要改的那行填新 PNG 的绝对路径 → 执行替换，产物另存到 /storage/emulated/0/<任务名>_替换/，不覆盖原始包。未压缩图可直接回写；ASTC/ETC/DXT 压缩编码在手机端不可用。": "Flow: scan to list textures → type the absolute path of a new PNG in the row you want to change → run. Output goes to /storage/emulated/0/<task>_替换/, the original package is never touched. Uncompressed textures can be written back; ASTC/ETC/DXT re-encoding is not available on-device.",
+ "资源目录（含 data/img/audio 的解包目录，可套多层）": "Source dir (unpacked dir that contains data/img/audio; nesting is fine)",
+ "任务名（本次解密产物文件夹名，必填，避免多次解密互相覆盖）": "Task name (required — each decryption gets its own folder, so runs never overwrite each other)",
+ "输出: /storage/emulated/0/<任务名>_rpg": "Output: /storage/emulated/0/<task>_rpg",
+ "密钥 encryptionKey（可留空，自动读取 data/System.json）": "encryptionKey (leave empty to read data/System.json automatically)",
+ "开始解密": "Start decrypting",
+ "跳过": "Skipped",
+ "支持 .rpgmvp / .rpgmvo / .png_ / .ogg_：去 16 字节魔数头，仅前 16 字节与密钥 XOR，其余原样；解出按魔数自动命名 .png/.jpg/.ogg/.mp3/.m4a。每个任务名建独立目录 /storage/emulated/0/<任务名>_rpg，多次解密互不覆盖，目录结构保持不变。密钥留空时图片可按 PNG 头反推，音频需 System.json 密钥。": "Handles .rpgmvp / .rpgmvo / .png_ / .ogg_: strips the 16-byte magic header, XORs only the first 16 bytes with the key and leaves the rest untouched; output is named .png/.jpg/.ogg/.mp3/.m4a by magic bytes. Every task gets its own /storage/emulated/0/<task>_rpg, so repeated runs never overwrite each other and the tree is preserved. With an empty key, images can be recovered from the PNG header; audio needs the key from System.json.",
+ "任务名（本次视频产物文件夹名，必填）": "Task name (video output folder, required)",
+ "序列帧图片（从文件管理器多选，按选择顺序拼成一条动画）": "Frame images (multi-select; joined into one clip in pick order)",
+ "选择图片（可多选）": "Pick images (multi-select)",
+ "尚未选择图片": "No images selected",
+ "兜底目录（仅当上面一张图都没选时，才收该目录下全部 png/jpg/jpeg/webp）": "Fallback dir (only used when nothing is picked above — takes every png/jpg/jpeg/webp inside)",
+ "输出: /storage/emulated/0/<任务名>_视频/<任务名>.mp4": "Output: /storage/emulated/0/<task>_视频/<task>.mp4",
+ "每张表列数（横向帧数）": "Columns per sheet (horizontal frames)",
+ "每张表行数（纵向帧数）": "Rows per sheet (vertical frames)",
+ "单帧宽 px（留空按列均分；表内有间隔/边距时手填）": "Frame width px (empty = split evenly; fill in when the sheet has gaps or margins)",
+ "单帧高 px（留空按行均分）": "Frame height px (empty = split evenly)",
+ "帧率 FPS（每秒播放帧数）": "Frame rate FPS",
+ "循环次数（整段动画重复几遍）": "Loop count (how many times the clip repeats)",
+ "音频（可选，作为音效/BGM；留空则输出无声视频）": "Audio (optional, used as SFX/BGM; empty = silent video)",
+ "选择音频": "Pick audio",
+ "合成视频": "Compose video",
+ "输出帧": "Frames out",
+ "切帧失败": "Slice failures",
+ "把横向/网格排列的序列帧表按「列 × 行」逐格切开，多张表按选择顺序首尾相接拼成一条 MP4；帧尺寸以第一帧为准，其余贴到统一画布。音频可挂 mp3/ogg/m4a/wav，时长与视频对齐（取较短者）。文件需放在公共存储（/storage/emulated/0 下）才能被后端读取。首次使用请在 Termux 执行": "Slices horizontally/grid-arranged frame sheets cell by cell (columns × rows) and concatenates multiple sheets in pick order into a single MP4; the first frame sets the size and the rest are pasted onto a unified canvas. Audio accepts mp3/ogg/m4a/wav and is trimmed to the shorter length. Files must live under public storage (/storage/emulated/0) so the backend can read them. First use: run",
+ "手动添加目录（公共存储绝对路径，导出/解密/视频产物会自动登记）": "Add a folder by path (absolute path under public storage; export/decrypt/video outputs register themselves)",
+ "添加": "Add",
+ "← 返回项目列表": "← Back to projects",
+ "分享": "Share",
+ "存相册": "Save to album",
+ "复位": "Reset",
+ "未播放": "Nothing playing",
+ "运行日志 / 报错输出": "Runtime log / errors",
+ "清空日志": "Clear log",
+ "说明：单个素材失败会自动跳过，不中断整体流程；导出输出保存在 /storage/emulated/0/<任务名>/ 下，分「贴图」「Sprite」「音频」子目录。音频先按原始格式落盘，FSB5 容器需另行解码。": "Note: a failed asset is skipped without stopping the run; export output is saved under /storage/emulated/0/<task>/ split into 「贴图」 / 「Sprite」 / 「音频」 subfolders (textures / sprites / audio — the folder names stay Chinese on disk). Audio is written in its original format first; FSB5 containers need a separate decode."
+};
+  var ENA = {
+ "/storage/emulated/0/解析": "/storage/emulated/0/unpacked",
+ "搜：名称 / 拼音全拼 / 首字母 / 包名，如 wx、weixin、微信、tencent": "Search: name / full pinyin / initials / package, e.g. wx, weixin, tencent",
+ "留空 = APK 文件名": "Empty = APK file name",
+ "例如：卡比贴图01": "e.g. kirby_tex_01",
+ "例如：卡比替换01": "e.g. kirby_repl_01",
+ "例如：种付应用素材": "e.g. my_app_assets",
+ "32 位 hex，留空则自动从 System.json 读取": "32-char hex; empty = read from System.json",
+ "例如：奔跑动画01": "e.g. run_anim_01",
+ "自动": "Auto",
+ "选择后自动填入路径，可留空": "Filled in automatically after picking; may stay empty",
+ "例如：/storage/emulated/0/少年的人间奇遇": "e.g. /storage/emulated/0/MyGame",
+ "备注名（可选）": "Label (optional)",
+ "搜索文件名…": "Search file name…"
+};
+
+  /* 子串规则：先跑，处理拼接句里的碎片 */
+  var SUB = [
+    [/ · 压缩纹理解出 /g, " · compressed decoded "],
+    [/ · 待转译 /g, " · pending re-encode "],
+    [/ · 音频/g, " · audio "],
+    [/ · 目录: /g, " · dir: "],
+    [/ · 分包 /g, " · splits "],
+    [/（主包 \+ (\d+) 个分包）/g, " (main + $1 splits)"],
+    [/（单包）/g, " (single package)"],
+    [/ 个文件/g, " files"],
+    [/… 另有 (\d+) 个/g, "… $1 more"],
+    [/跳过 (\d+) 个/g, "$1 skipped"],
+    [/ 新任务开始 /g, " new task "],
+    [/（按此顺序合成）/g, " (composed in this order)"],
+    [/（只在要改的行填 PNG 路径）/g, " (fill a PNG path only in rows you want to change)"],
+    [/^\s*已复制：/, "Copied: "],
+    [/^\s*手打这行：/, "Type this: "],
+    [/^\s*请求失败: /, "Request failed: "],
+    [/^\s*清理失败: /, "Cleanup failed: "],
+    [/^\s*检测失败: /, "Check failed: "],
+    [/^\s*后端返回 HTTP /, "Backend returned HTTP "],
+    [/^\s*发现 /, "Found "],
+    [/^\s*已删除 /, "Deleted "]
+  ];
+
+  /* 整句规则：第一条命中即停止 */
+  var PAT = [
+    [/^输出: (\/storage\/emulated\/0\/.*)$/, "Output: $1"],
+    [/^结束 · 成功 (\d+) \/ 失败 (\d+)( · .*)?$/, "Done · ok $1 / failed $2$3"],
+    [/^导出中… 当前: (.*)$/, "Exporting… current: $1"],
+    [/^续跑中… 从上次 (\d+)\/(\d+) 接着, 当前: (.*)$/, "Resuming… continuing from $1/$2, current: $3"],
+    [/^正在扫描加载资源…\(此阶段无逐张进度, 请等待\)$/, "Scanning and loading assets… (no per-item progress at this stage, please wait)"],
+    [/^已暂停 · 进度已保留, 点「继续」从原处接着导出$/, "Paused · progress kept; tap Resume to continue from here"],
+    [/^已暂停，点「继续」接着跑$/, "Paused; tap Resume to continue"],
+    [/^扫描包内条目…$/, "Scanning package entries…"],
+    [/^Godot 提取中… (.*)$/, "Extracting Godot… $1"],
+    [/^正在加载资源…$/, "Loading assets…"],
+    [/^正在加载…$/, "Loading…"],
+    [/^扫描中… 已遍历 (\d+)\/(\d+)$/, "Scanning… $1/$2"],
+    [/^扫描完成 · 共 (\d+) 张贴图$/, "Scan done · $1 textures"],
+    [/^替换中… (\d+)\/(\d+)( · .*)?$/, "Replacing… $1/$2$3"],
+    [/^解密中… 当前: (.*)$/, "Decrypting… current: $1"],
+    [/^切帧中… 已遍历 (\d+) 张表$/, "Slicing… $1 sheets"],
+    [/^ffmpeg 编码中… (\d+)\/(\d+) 帧$/, "ffmpeg encoding… $1/$2 frames"],
+    [/^处理中… 当前: (.*)$/, "Processing… current: $1"],
+    [/^后端 v(.*) · 建议更新$/, "Backend v$1 · update recommended"],
+    [/^后端 v(.*)$/, "Backend v$1"],
+    [/^待开始（后端 v(.*) 偏旧，跑完不会显示结果，请更新后端到 v(.*)）$/, "Idle (backend v$1 is outdated — results won't show; update the backend to v$2)"],
+    [/^待开始.*$/, "Idle"],
+    [/^已启动，输出: (.*)$/, "Started, output: $1"],
+    [/^出错: (.*)$/, "Error: $1"],
+    [/^解出 APK 内数据… (.*)$/, "Unpacking APK data… $1"],
+    [/^直读包内媒体… (.*)$/, "Collecting media from the package… $1"],
+    [/^RPG Maker MV\/MZ · 扫描 www 素材…$/, "RPG Maker MV/MZ · scanning www assets…"],
+    [/^RPG Maker 搬运中… (\d+)\/(\d+) (.*)$/, "RPG Maker copying… $1/$2 $3"],
+    [/^加载序列化文件…\(此阶段无逐条进度\)$/, "Loading serialized files… (no per-item progress)"],
+    [/^检测中…$/, "Checking…"],
+    [/^清理中…$/, "Cleaning…"],
+    [/^编译中…$/, "Building…"],
+    [/^正在启动…$/, "Starting…"],
+    [/^正在拉起后端…$/, "Starting the backend…"],
+    [/^临时残留：无$/, "Temp leftovers: none"],
+    [/^临时残留：检测中…$/, "Temp leftovers: checking…"],
+    [/^临时残留：后端离线$/, "Temp leftovers: backend offline"],
+    [/^临时残留：(\d+) 个 · (.*)$/, "Temp leftovers: $1 dirs · $2"],
+    [/^临时残留：清理中，(.*) 正在删除…$/, "Temp leftovers: cleaning, deleting $1…"],
+    [/^临时残留：检测失败$/, "Temp leftovers: check failed"],
+    [/^临时残留：后端 v(.*) 无此接口，需更新到 v(.*)$/, "Temp leftovers: backend v$1 has no such API; update to v$2"],
+    [/^解码内核：原生 libtexdec\.so 已启用（(.*)）· ETC\/BC\/ASTC\/PVRTC\/ATC\/Crunch 全走 C, 比纯 Python 快约 (\d+)~(\d+) 倍$/, "Decoder core: native libtexdec.so enabled ($1) · ETC/BC/ASTC/PVRTC/ATC/Crunch via C, about $2–$3× faster than pure Python"],
+    [/^解码内核：编译中…（手机约 (\d+)~(\d+) 秒）$/, "Decoder core: building… (about $1–$2 s on a phone)"],
+    [/^解码内核：未编译 · 没找到 C\+\+ 编译器，先执行 pkg install clang$/, "Decoder core: not built · no C++ compiler; run pkg install clang"],
+    [/^解码内核：未编译 · 当前走纯 Python（可点右侧编译，提速约 (\d+) 倍）$/, "Decoder core: not built · using pure Python (tap to build, ~$1× faster)"],
+    [/^解码内核：检测失败（后端离线？）$/, "Decoder core: check failed (backend offline?)"],
+    [/^解码内核：正在解包源码并编译，手机约 (\d+)~(\d+) 秒，别退出…$/, "Decoder core: unpacking and building, about $1–$2 s — don't leave…"],
+    [/^解码内核：编译成功，原生已启用（(.*)）$/, "Decoder core: build succeeded, native enabled ($1)"],
+    [/^解码内核：后端偏旧，没有内核接口（需 v(.*)）$/, "Decoder core: backend too old, no core API (needs v$1)"],
+    [/^解码内核：请求失败（编译太久超时？稍后点检测内核看看）$/, "Decoder core: request failed (build timeout?) — tap Check core later"],
+    [/^解码内核：请求失败.*$/, "Decoder core: request failed"],
+    [/^共 (\d+) 张贴图$/, "$1 textures"],
+    [/^已选 (\d+) 张$/, "$1 selected"],
+    [/^图片 (\d+)$/, "Images $1"],
+    [/^精灵 (\d+)$/, "Sprites $1"],
+    [/^音频 (\d+)$/, "Audio $1"],
+    [/^视频 (\d+)$/, "Video $1"],
+    [/^已选：(.*)$/, "Selected: $1"],
+    [/^· (.*)  (.*) \/ (\d+) files$/, "· $1  $2 / $3 files"],
+    [/^发现 (\d+) 个残留目录，共 (.*)$/, "Found $1 leftover dirs, total $2"],
+    [/^将删除 (\d+) 个临时残留目录，释放约 (.*)。$/, "This deletes $1 leftover dirs and frees about $2."],
+    [/^已删除 (\d+) 个，释放 (.*)$/, "Deleted $1, freed $2"],
+    [/^读取已安装应用…（首次读拼音稍慢）$/, "Reading installed apps… (first pinyin index is slow)"],
+    [/^没匹配的应用，换个关键词试试$/, "No app matched — try another keyword"],
+    [/^没有可读的第三方应用$/, "No readable third-party apps"],
+    [/^扫描中…$/, "Scanning…"],
+    [/^后端离线，无法读取素材库$/, "Backend offline — cannot read the library"],
+    [/^后端离线，无法扫描$/, "Backend offline — cannot scan"],
+    [/^还没有项目。.*$/, "No projects yet. Export/decrypt/video runs register automatically, or add a folder above."],
+    [/^没扫到 apk。.*$/, "No APK found. Tap Pick APK, or type an absolute path."],
+    [/^该分类暂无文件$/, "No files in this category"],
+    [/^加载中…$/, "Loading…"],
+    [/^v([\d.]+-test) · APK 直解.*$/, "v$1 · APK direct extraction (Unity / Godot / RPG Maker) + built-in ETC/ETC2/ASTC/PVRTC/BC/ATC/Crunch decoding (pure Python / native) + PKM/PVR/KTX2 (Basis UASTC) containers + a staging area for unconverted assets + temp leftover check / cleanup"],
+    [/^25 秒没连上，命令是发出去了的（返回 (.*)），但 Termux 那边没把它跑起来。[\s\S]*$/, "No connection after 25 s. The command was sent (returned $1) but Termux never ran it.\n\nAlmost always this means \"external command\" is off in Termux, so the command is dropped.\n\nFix it, then:\n1) swipe Termux away from recents (fully close)\n2) reopen Termux and paste the fix command\n3) close and reopen once more, then tap Start backend again"],
+    [/^Termux 里的后端还是 (.*)，没有 APK 直解接口。[\s\S]*$/, "The backend in Termux is still $1 and has no APK direct-extraction API.\nUpdate the backend to v0.9.5-test or newer and retry."],
+    [/^请求失败：后端未连接或无 \/api\/apk 接口（后端版本 (.*)）$/, "Request failed: backend offline or no /api/apk endpoint (backend version $1)"],
+    [/^后端太旧（(.*)），没有残留检测接口。[\s\S]*$/, "Backend too old ($1) — no leftover-check API.\nUpdate ~/unity_img_tool.py to v0.9.14-test or newer."],
+    [/^当前壳版本不支持文件选择，请更新 APK$/, "This shell build does not support file picking — update the APK"],
+    [/^当前壳版本不支持分享，请更新 APK$/, "This shell build does not support sharing — update the APK"],
+    [/^当前壳版本不支持存相册，请更新 APK$/, "This shell build does not support saving to album — update the APK"],
+    [/^当前壳版本不支持读取应用列表，请更新 APK$/, "This shell build cannot list apps — update the APK"],
+    [/^当前壳版本不支持选 APK，请手动填路径$/, "This shell build cannot pick an APK — type the path manually"],
+    [/^后端离线，请先在 Termux 启动后端$/, "Backend offline — start the backend in Termux first"],
+    [/^请求失败：后端未连接$/, "Request failed: backend not connected"],
+    [/^请先填写任务名$/, "Please fill in the task name"],
+    [/^请至少在一张贴图行填写新 PNG 路径$/, "Fill in a new PNG path for at least one texture row"],
+    [/^请填写资源目录$/, "Please fill in the source directory"],
+    [/^请选择图片，或填写兜底目录$/, "Pick images, or fill in the fallback directory"],
+    [/^请填写目录绝对路径$/, "Please fill in an absolute directory path"],
+    [/^请先选择或填写 APK 路径$/, "Pick an APK first, or type its path"],
+    [/^启动失败$/, "Failed to start"],
+    [/^添加失败$/, "Failed to add"],
+    [/^没有残留目录，不用清$/, "No leftover dirs — nothing to clean"],
+    [/^当前正在跑的任务目录会被跳过。$/, "The folder of a task that is currently running will be skipped."],
+    [/^没有可播的音频$/, "Nothing playable here"],
+    [/^不可播$/, "Not playable"],
+    [/^播放中$/, "Playing"],
+    [/^播放$/, "Play"],
+    [/^未命名$/, "Untitled"],
+    [/^移除$/, "Remove"],
+    [/^打开$/, "Open"],
+    [/^无名$/, "unnamed"],
+    [/^编译失败$/, "Build failed"],
+    [/^编译成功，之后的压缩纹理解码会走原生库。[\s\S]*$/, "Build succeeded. Compressed textures will now be decoded by the native library.\nRoughly 90–150× faster."],
+    [/^没装 Termux。先装 Termux 再回来。$/, "Termux is not installed. Install Termux first, then come back."],
+    [/^刚弹出系统权限框，.*$/, "A system permission dialog just appeared. Allow 「素材导出解密」 to run Termux commands, then tap Start backend again."],
+    [/^Termux 不接受外部命令。.*$/, "Termux refuses external commands. You need the F-Droid build of Termux (0.118+); the Google Play build is unmaintained and has no such API."],
+    [/^当前不是从壳 APK 里打开，无法自动启动。.*$/, "Not opened from the shell APK, so auto-start is unavailable. Run this in Termux: bash ~/uni3.sh"]
+  ];
+
+  var EN_ALERT = [];
+
+  var LANG = "zh";
+  try {
+    var forced = (location.search.match(/[?&]lang=(en|zh)/) || [])[1];
+    var saved = forced || localStorage.getItem("ual_lang");
+    if (saved === "en" || saved === "zh") LANG = saved;
+    else LANG = (String(navigator.language || "zh").toLowerCase().indexOf("zh") === 0) ? "zh" : "en";
+  } catch (e) { LANG = "en"; }
+
+  function tr(s) {
+    if (LANG !== "en" || !s) return s;
+    var k = String(s);
+    if (Object.prototype.hasOwnProperty.call(EN, k)) return EN[k];
+    var out = k;
+    for (var i = 0; i < SUB.length; i++) {
+      if (SUB[i][0].test(out)) { SUB[i][0].lastIndex = 0; out = out.replace(SUB[i][0], SUB[i][1]); }
+    }
+    for (var j = 0; j < PAT.length; j++) {
+      if (PAT[j][0].test(out)) { out = out.replace(PAT[j][0], PAT[j][1]); break; }
+    }
+    return out;
+  }
+  window.ualTr = tr;
+
+  function trNode(node) {
+    var raw = node.nodeValue;
+    if (!raw) return;
+    var body = raw.trim();
+    if (!body) return;
+    var done = tr(body);
+    if (done !== body) node.nodeValue = raw.split(body).join(done);
+  }
+
+  function trDOM(root) {
+    if (LANG !== "en") return;
+    var base = root || document.body;
+    if (!base) return;
+    var walker = document.createTreeWalker(base, NodeFilter.SHOW_TEXT, null);
+    var list = [], n;
+    while ((n = walker.nextNode())) {
+      if (n.parentNode && (n.parentNode.tagName === "SCRIPT" || n.parentNode.tagName === "STYLE")) continue;
+      list.push(n);
+    }
+    for (var i = 0; i < list.length; i++) trNode(list[i]);
+    var holders = base.querySelectorAll ? base.querySelectorAll("[placeholder],[title]") : [];
+    for (var j = 0; j < holders.length; j++) {
+      var el = holders[j];
+      if (el.placeholder && ENA[el.placeholder]) el.placeholder = ENA[el.placeholder];
+      if (el.title && ENA[el.title]) el.title = ENA[el.title];
+    }
+    var vals = base.querySelectorAll ? base.querySelectorAll("input[type=text],textarea") : [];
+    for (var w = 0; w < vals.length; w++) {
+      var dv = vals[w].value; if (dv && (EN[dv] || ENA[dv])) vals[w].value = (EN[dv] || ENA[dv]);
+    }
+    var heads = base.querySelectorAll ? base.querySelectorAll("option,button,input[type=button]") : [];
+    for (var q = 0; q < heads.length; q++) {
+      if (heads[q].value && ENA[heads[q].value]) heads[q].value = ENA[heads[q].value];
+    }
+  }
+  window.ualTrDOM = trDOM;
+
+  function applyStatic() {
+    if (LANG !== "en") return;
+    try { document.documentElement.lang = "en"; } catch (e) {}
+    if (document.title) document.title = tr(document.title);
+    var metas = document.querySelectorAll("meta[name=description]");
+    for (var i = 0; i < metas.length; i++) {}
+    trDOM(document.body);
+  }
+
+  function mountLangSwitch() {
+    var hap = document.getElementById("hapBtn");
+    if (!hap || document.getElementById("langBtn")) return;
+    var b = document.createElement("button");
+    b.id = "langBtn";
+    b.textContent = (LANG === "en" ? "中文" : "EN");
+    b.style.cssText = "width:auto;margin:0 0 0 8px;padding:5px 12px;font-size:12px;font-weight:600;background:transparent;border:1px solid var(--line);color:var(--acc2);border-radius:99px";
+    b.onclick = function () {
+      try { localStorage.setItem("ual_lang", LANG === "en" ? "zh" : "en"); } catch (e) {}
+      location.reload();
+    };
+    hap.parentNode.insertBefore(b, hap.nextSibling);
+  }
+
+  if (LANG === "en") {
+    var _alert = window.alert, _confirm = window.confirm, _prompt = window.prompt;
+    window.alert = function (m) { try { return _alert(tr(String(m))); } catch (e) { return _alert(m); } };
+    window.confirm = function (m) { return _confirm(tr(String(m))); };
+    window.prompt = function (m, d) { return _prompt(tr(String(m)), d); };
+  }
+
+  function boot() {
+    applyStatic();
+    mountLangSwitch();
+    if (LANG === "en") {
+      setInterval(function () { try { trDOM(document.body); } catch (e) {} }, 250);
+    }
+  }
+
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);
+  else boot();
+})();
+</script>
+
 </body>
 </html>

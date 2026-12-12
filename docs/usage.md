@@ -96,12 +96,17 @@
 ## 常用命令速查
 
 ```bash
-bash ~/unity_tool.sh status   # 后端状态
-bash ~/unity_tool.sh log      # 实时日志（Ctrl+C 退出）
-bash ~/unity_tool.sh restart  # 重启
-bash ~/unity_tool.sh native   # 编译解码内核
-bash ~/unity_tool.sh check    # 依赖体检
-bash ~/unity_tool.sh clean    # 清理临时残留
+bash ~/unity_tool.sh start     # 启动后端（后台常驻）
+bash ~/unity_tool.sh stop      # 停止
+bash ~/unity_tool.sh restart   # 重启
+bash ~/unity_tool.sh status    # 版本 / 原生库 / 进度
+bash ~/unity_tool.sh log       # 实时日志（Ctrl+C 退出）
+bash ~/unity_tool.sh update    # 更新后端到最新版（自动备份旧文件）
+bash ~/unity_tool.sh native    # 编译原生解码库
+bash ~/unity_tool.sh check     # 体检依赖与权限
+bash ~/unity_tool.sh diag      # 端口 / 进程排障
+bash ~/unity_tool.sh boot      # 装 Termux:Boot 开机自启
+bash ~/unity_tool.sh apk       # 打印最新 APK 下载地址
 ```
 
 日志在 `~/unity_tool.log`（追加写，重启不清空），崩溃栈在 `~/.unity_crash.log`。

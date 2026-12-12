@@ -133,19 +133,13 @@ bash ~/unity_tool.sh native
 
 ## 7. 开机自启（可选）
 
-装 Termux:Boot（同一来源 F-Droid），首次打开一次，然后：
+装 Termux:Boot（同一来源 F-Droid），首次打开一次，然后一条命令：
 
 ```bash
-mkdir -p ~/.termux/boot
-cat > ~/.termux/boot/unity-backend.sh <<'EOF'
-#!/data/data/com.termux/files/usr/bin/sh
-termux-wake-lock
-bash "$HOME/unity_tool.sh" start
-EOF
-chmod +x ~/.termux/boot/unity-backend.sh
+bash ~/unity_tool.sh boot
 ```
 
-重启手机后后端会自动起来。
+它会写好 `~/.termux/boot/unity-backend.sh` 并提示你去 Termux:Boot 里授权一次。重启手机后后端会自动起来。
 
 ## 8. 防冻结（关键）
 
